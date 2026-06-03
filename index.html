@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AAYI — Book Smarter, Live Better</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS — Deep Navy × Teal × Cream
+═══════════════════════════════════════════ */
+:root{
+  /* primary accent — teal */
+  --v:#1EBFB4;--v2:#15A99F;--v3:#0D7A72;--vl:#9EEAE6;--vx:#E0F7F6;
+  /* navy palette */
+  --ch:#0B1628;--ch2:#0F1E36;--ch3:#162844;
+  /* cream palette */
+  --w:#FAFAF8;--w2:#F5F0E8;--w3:#EDE6D6;
+  /* semantic */
+  --amber:#E8A838;--rose:#F43F5E;--emerald:#10B981;
+  --tr:all .38s cubic-bezier(.4,0,.2,1);
+  --r:14px;--r2:24px;
+}
+[data-theme="light"]{
+  --bg:#FAFAF8;--bg2:#F5F0E8;--bg3:#EDE6D6;
+  --tx:#0B1628;--tx2:#3D5A80;--tx3:#7A90A8;
+  --card:rgba(255,255,255,.98);--glass:rgba(255,255,255,.85);
+  --nav:rgba(250,250,248,.96);--brd:rgba(11,22,40,.1);--brd2:rgba(30,191,180,.2);
+}
+[data-theme="dark"]{
+  --bg:#0B1628;--bg2:#0F1E36;--bg3:#162844;
+  --tx:#F5F0E8;--tx2:#8FA4BE;--tx3:#4A6480;
+  --card:rgba(15,30,54,.97);--glass:rgba(15,30,54,.85);
+  --nav:rgba(8,16,30,.96);--brd:rgba(30,191,180,.14);--brd2:rgba(30,191,180,.28);
+}
+
+/* ═══ RESET ═══ */
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--tx);transition:background .4s,color .4s;overflow-x:hidden;}
+h1,h2,h3{font-family:'Playfair Display',serif;}
+img,canvas,iframe{max-width:100%;display:block;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--v);border-radius:3px;}
+::selection{background:var(--v);color:#fff;}
+a{color:inherit;text-decoration:none;}
+
+/* ═══ KEYFRAMES ═══ */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideRight{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:translateX(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes ldBar{to{transform:translateX(0)}}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes successBounce{0%{transform:scale(0) rotate(-15deg)}60%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1) rotate(0deg)}}
+@keyframes counterBlink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ═══ LOADER ═══ */
+#loader{
+  position:fixed;inset:0;z-index:99999;
+  background:var(--ch);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;
+  transition:opacity .8s,visibility .8s;
+}
+#loader.out{opacity:0;visibility:hidden;pointer-events:none;}
+.ld-logo{font-family:'Playfair Display',serif;font-size:3rem;font-weight:800;color:#fff;letter-spacing:-2px;}
+.ld-logo em{color:var(--v);font-style:normal;}
+.ld-progress{width:240px;height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;}
+.ld-progress-bar{height:100%;width:100%;background:linear-gradient(90deg,var(--v3),var(--v),#A78BFA);transform:translateX(-100%);animation:ldBar 2s ease forwards;}
+.ld-code{font-family:'Plus Jakarta Sans',sans-serif;font-size:.75rem;color:rgba(255,255,255,.3);letter-spacing:1px;}
+
+/* ═══ CURSOR CUSTOM ═══ */
+.cursor{position:fixed;width:10px;height:10px;background:var(--v);border-radius:50%;pointer-events:none;z-index:99998;transition:transform .15s ease;mix-blend-mode:screen;}
+.cursor-ring{position:fixed;width:32px;height:32px;border:1.5px solid var(--v);border-radius:50%;pointer-events:none;z-index:99997;transition:transform .35s ease,opacity .3s ease;}
+
+/* ═══ TOAST ═══ */
+#toast{
+  position:fixed;top:1.5rem;right:1.5rem;z-index:9999;
+  background:var(--ch);color:#fff;border:1px solid var(--brd2);
+  padding:.9rem 1.4rem;border-radius:var(--r);font-size:.83rem;
+  display:flex;align-items:center;gap:.8rem;min-width:260px;
+  transform:translateY(-80px);opacity:0;transition:var(--tr);
+  box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+#toast.show{transform:translateY(0);opacity:1;}
+.ti{width:28px;height:28px;background:var(--v);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.8rem;}
+
+/* ═══ SIDE NAV — left vertical strip ═══ */
+.side-nav{
+  position:fixed;left:0;top:0;bottom:0;width:70px;z-index:1000;
+  background:var(--nav);border-right:1px solid var(--brd);
+  display:flex;flex-direction:column;align-items:center;
+  padding:1.5rem 0;gap:0;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  transition:width .4s cubic-bezier(.4,0,.2,1);overflow:hidden;
+}
+.side-nav:hover{width:220px;}
+.sn-logo{
+  display:flex;align-items:center;gap:.8rem;padding:.8rem 1.2rem;
+  width:100%;margin-bottom:1.5rem;
+  cursor:pointer;min-width:0;
+}
+.sn-logo-mark{
+  width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--v3),var(--v));
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+}
+.sn-logo-text{
+  font-family:'Playfair Display',serif;font-weight:800;font-size:1.2rem;
+  white-space:nowrap;opacity:0;transition:opacity .25s ease;color:var(--tx);
+  letter-spacing:-0.5px;
+}
+.sn-logo-text em{color:var(--v);font-style:normal;}
+.side-nav:hover .sn-logo-text{opacity:1;}
+.sn-link{
+  display:flex;align-items:center;gap:.9rem;
+  padding:.85rem 1.2rem;width:100%;cursor:pointer;
+  border-radius:0;transition:var(--tr);position:relative;
+  border-left:3px solid transparent;
+}
+.sn-link:hover,.sn-link.active{
+  background:rgba(124,58,237,.1);border-left-color:var(--v);
+}
+.sn-link.active .sn-icon{color:var(--v);}
+.sn-icon{font-size:1.1rem;flex-shrink:0;width:28px;display:flex;align-items:center;justify-content:center;transition:var(--tr);}
+.sn-link:hover .sn-icon{color:var(--v);}
+.sn-label{font-size:.82rem;font-weight:500;white-space:nowrap;opacity:0;transition:opacity .25s ease;color:var(--tx2);}
+.side-nav:hover .sn-label{opacity:1;}
+.sn-link.active .sn-label{color:var(--v);font-weight:600;}
+.sn-divider{width:40px;height:1px;background:var(--brd);margin:1rem 0;transition:width .4s;}
+.side-nav:hover .sn-divider{width:180px;}
+.sn-bottom{margin-top:auto;width:100%;}
+.sn-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:18px;height:18px;background:var(--v);color:#fff;
+  border-radius:9px;font-size:.6rem;font-weight:700;padding:0 4px;
+  margin-left:auto;opacity:0;transition:opacity .25s ease;
+}
+.side-nav:hover .sn-badge{opacity:1;}
+
+/* ═══ TOP BAR ═══ */
+.top-bar{
+  position:fixed;top:0;left:70px;right:0;height:64px;z-index:999;
+  background:var(--nav);border-bottom:1px solid var(--brd);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;gap:1rem;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  transition:left .4s cubic-bezier(.4,0,.2,1);
+}
+.tb-page-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;letter-spacing:-.3px;}
+.tb-right{display:flex;align-items:center;gap:.8rem;flex-shrink:0;}
+.tb-search{
+  display:flex;align-items:center;gap:.6rem;
+  background:var(--bg2);border:1px solid var(--brd);border-radius:10px;
+  padding:.5rem 1rem;cursor:text;transition:var(--tr);
+  font-size:.8rem;color:var(--tx3);
+}
+.tb-search:hover{border-color:var(--brd2);}
+.tb-btn{
+  width:36px;height:36px;border-radius:10px;border:1px solid var(--brd);
+  background:none;cursor:pointer;color:var(--tx2);
+  display:flex;align-items:center;justify-content:center;font-size:.95rem;
+  transition:var(--tr);flex-shrink:0;
+}
+.tb-btn:hover{border-color:var(--v);color:var(--v);}
+.tb-theme{padding:.4rem .9rem;border-radius:20px;border:1px solid var(--brd);background:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:.72rem;font-weight:500;cursor:pointer;color:var(--tx2);transition:var(--tr);white-space:nowrap;}
+.tb-theme:hover{border-color:var(--v);color:var(--v);}
+.tb-cta{
+  background:linear-gradient(135deg,var(--v3),var(--v));color:#fff;
+  border:none;padding:.5rem 1.2rem;border-radius:10px;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:.78rem;font-weight:600;
+  cursor:pointer;transition:var(--tr);white-space:nowrap;
+}
+.tb-cta:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(124,58,237,.4);}
+.tb-avatar{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--v3),var(--v));
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+  cursor:pointer;flex-shrink:0;
+}
+
+/* ═══ MAIN CONTENT AREA ═══ */
+.main{
+  margin-left:70px;padding-top:64px;
+  min-height:100vh;transition:margin-left .4s cubic-bezier(.4,0,.2,1);
+}
+
+/* ═══ PAGES ═══ */
+.page{display:none;animation:fadeIn .3s ease;}
+.page.active{display:block;}
+
+/* ═══════════════════════════════════════════
+   HOME PAGE — ASYMMETRIC EDITORIAL LAYOUT
+═══════════════════════════════════════════ */
+.home-hero{
+  display:grid;grid-template-columns:1fr 420px;min-height:calc(100vh - 64px);
+  position:relative;overflow:hidden;
+}
+.hh-left{
+  padding:5rem 4rem;display:flex;flex-direction:column;justify-content:center;
+  position:relative;z-index:2;
+}
+.hh-tag{
+  display:inline-flex;align-items:center;gap:.6rem;
+  background:var(--vx);color:var(--v2);
+  border:1px solid var(--vl);border-radius:6px;
+  font-size:.72rem;font-weight:600;letter-spacing:1.5px;
+  padding:.35rem .9rem;margin-bottom:2rem;
+  animation:slideRight 1s ease .1s both;
+  width:fit-content;
+}
+[data-theme="dark"] .hh-tag{background:rgba(124,58,237,.15);color:#A78BFA;border-color:rgba(124,58,237,.3);}
+.hh-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--v);animation:pulse 2s ease infinite;}
+.hh-h1{
+  font-family:'Playfair Display',serif;font-size:clamp(3rem,5.5vw,5.5rem);
+  font-weight:800;line-height:1.0;letter-spacing:-3px;
+  color:var(--tx);margin-bottom:2rem;
+  animation:slideUp 1s ease .3s both;
+}
+.hh-h1 .vline{
+  color:transparent;-webkit-text-stroke:2px var(--v);
+  display:inline-block;
+}
+.hh-h1 .block{
+  background:var(--v);color:#fff;
+  padding:.05em .2em;border-radius:8px;
+  display:inline-block;margin-left:.1em;
+}
+.hh-desc{font-size:1rem;color:var(--tx2);line-height:1.8;max-width:480px;margin-bottom:3rem;font-weight:400;animation:slideUp 1s ease .5s both;}
+.hh-actions{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:4rem;animation:slideUp 1s ease .7s both;}
+.hh-numbers{display:flex;gap:3rem;flex-wrap:wrap;animation:slideUp 1s ease .9s both;}
+.hh-num{position:relative;padding-left:1rem;}
+.hh-num::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:3px;background:var(--v);border-radius:3px;}
+.hh-num-val{font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;color:var(--tx);line-height:1;}
+.hh-num-lbl{font-size:.72rem;color:var(--tx2);margin-top:.2rem;letter-spacing:.5px;}
+/* Right panel — scrolling service cards */
+.hh-right{
+  background:var(--bg2);border-left:1px solid var(--brd);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:3rem 2rem;gap:1.2rem;position:relative;overflow:hidden;
+}
+.hh-right::before{
+  content:'';position:absolute;top:-40%;right:-30%;
+  width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,58,237,.12),transparent 70%);
+  pointer-events:none;
+}
+.hh-panel-title{font-size:.68rem;font-weight:700;letter-spacing:3px;color:var(--tx3);margin-bottom:.5rem;}
+.quick-book-card{
+  background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);
+  padding:1.5rem;transition:var(--tr);cursor:pointer;
+  animation:float 6s ease-in-out infinite;
+}
+.quick-book-card:nth-child(2){animation-delay:-2s;}
+.quick-book-card:nth-child(3){animation-delay:-4s;}
+.quick-book-card:hover{transform:translateY(-4px) scale(1.01);border-color:var(--brd2);box-shadow:0 20px 50px rgba(124,58,237,.12);}
+.qbc-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem;}
+.qbc-icon{font-size:1.8rem;}
+.qbc-tag{font-size:.65rem;font-weight:700;letter-spacing:1px;padding:.3rem .7rem;border-radius:20px;}
+.qbc-name{font-size:1rem;font-weight:700;margin-bottom:.3rem;}
+.qbc-spec{font-size:.8rem;color:var(--tx2);}
+.qbc-footer{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--brd);}
+.qbc-time{font-size:.75rem;color:var(--tx2);display:flex;align-items:center;gap:.3rem;}
+.qbc-price{font-size:1.1rem;font-weight:800;color:var(--v);}
+/* CANVAS in left side, subtle */
+#hero-canvas{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.4;}
+
+/* ═══ TICKER MARQUEE ═══ */
+.ticker{
+  background:var(--v);color:#fff;overflow:hidden;
+  padding:.7rem 0;white-space:nowrap;
+}
+.ticker-inner{display:inline-flex;gap:0;animation:ticker 20s linear infinite;}
+.ticker-item{
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:.75rem;font-weight:400;letter-spacing:1px;
+  padding:0 2.5rem;display:inline-flex;align-items:center;gap:.8rem;
+}
+.ticker-item::after{content:'◆';opacity:.5;}
+
+/* ═══ SERVICES PAGE — BENTO GRID ═══ */
+.services-page{padding:3rem;}
+.page-heading{margin-bottom:3rem;}
+.page-heading .sub{font-size:.72rem;font-weight:700;letter-spacing:3px;color:var(--v);margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem;}
+.page-heading .sub::before{content:'';width:20px;height:2px;background:var(--v);border-radius:2px;}
+.page-heading h2{font-size:clamp(2rem,4vw,3rem);font-weight:800;letter-spacing:-2px;color:var(--tx);line-height:1.1;}
+.page-heading p{font-size:.95rem;color:var(--tx2);margin-top:.8rem;max-width:500px;line-height:1.7;}
+/* Bento grid */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:120px;gap:1rem;}
+.bento-cell{
+  background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);
+  padding:1.6rem;overflow:hidden;position:relative;transition:var(--tr);cursor:pointer;
+}
+.bento-cell:hover{border-color:var(--brd2);transform:translateY(-3px);box-shadow:0 16px 40px rgba(124,58,237,.1);}
+.bc-wide{grid-column:span 8;grid-row:span 2;}
+.bc-tall{grid-column:span 4;grid-row:span 3;}
+.bc-med{grid-column:span 6;grid-row:span 2;}
+.bc-small{grid-column:span 4;grid-row:span 2;}
+.bc-hero{grid-column:span 12;grid-row:span 2;}
+.bc-icon{font-size:2rem;margin-bottom:.8rem;}
+.bc-title{font-size:1.1rem;font-weight:700;letter-spacing:-.3px;margin-bottom:.4rem;}
+.bc-desc{font-size:.8rem;color:var(--tx2);line-height:1.6;}
+.bc-meta{display:flex;gap:.8rem;margin-top:auto;padding-top:.8rem;}
+.bc-pill{font-size:.68rem;font-weight:600;padding:.25rem .7rem;border-radius:20px;}
+.bc-price{font-size:1.2rem;font-weight:800;color:var(--v);margin-top:.5rem;}
+.bc-bg-accent{
+  position:absolute;bottom:-20px;right:-20px;
+  width:120px;height:120px;border-radius:50%;
+  opacity:.06;transition:var(--tr);
+}
+.bento-cell:hover .bc-bg-accent{transform:scale(1.3);opacity:.1;}
+.bc-book-btn{
+  margin-top:1rem;padding:.55rem 1.2rem;
+  background:var(--v);color:#fff;border:none;border-radius:8px;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:.76rem;font-weight:600;cursor:pointer;
+  transition:var(--tr);display:inline-block;
+}
+.bc-book-btn:hover{background:var(--v2);}
+
+/* ═══ SPECIALISTS PAGE — HORIZONTAL SCROLL CARDS ═══ */
+.spec-page{padding:3rem;}
+.spec-layout{display:grid;grid-template-columns:300px 1fr;gap:2rem;align-items:start;}
+.spec-sidebar{
+  background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);
+  padding:1.5rem;position:sticky;top:84px;
+}
+.spec-sidebar-title{font-size:.68rem;font-weight:700;letter-spacing:2px;color:var(--tx3);margin-bottom:1rem;}
+.spec-filter-btn{
+  display:flex;align-items:center;gap:.8rem;width:100%;
+  padding:.7rem .9rem;border-radius:10px;border:none;background:none;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;cursor:pointer;
+  color:var(--tx2);transition:var(--tr);text-align:left;margin-bottom:.3rem;
+}
+.spec-filter-btn:hover{background:var(--bg2);color:var(--v);}
+.spec-filter-btn.active{background:rgba(124,58,237,.1);color:var(--v);font-weight:600;}
+.spec-filter-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.spec-cards{display:flex;flex-direction:column;gap:1rem;}
+.spec-card-h{
+  background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);
+  display:grid;grid-template-columns:90px 1fr auto;gap:1.5rem;
+  padding:1.5rem;transition:var(--tr);cursor:pointer;align-items:center;
+}
+.spec-card-h:hover{border-color:var(--brd2);box-shadow:0 10px 30px rgba(124,58,237,.08);}
+.sch-avatar{
+  width:90px;height:90px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;font-size:2.5rem;
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+.sch-avail{
+  position:absolute;bottom:4px;right:4px;
+  width:12px;height:12px;border-radius:50%;border:2px solid var(--card);
+}
+.sch-avail.green{background:#10B981;}
+.sch-avail.amber{background:#F59E0B;}
+.sch-name{font-size:1rem;font-weight:700;margin-bottom:.2rem;}
+.sch-role{font-size:.78rem;color:var(--v);font-weight:500;margin-bottom:.5rem;}
+.sch-stats{display:flex;gap:1rem;flex-wrap:wrap;}
+.sch-stat{font-size:.75rem;color:var(--tx2);display:flex;align-items:center;gap:.3rem;}
+.sch-tags{display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap;}
+.sch-tag{font-size:.65rem;padding:.2rem .6rem;background:var(--bg2);border-radius:20px;color:var(--tx2);}
+.sch-actions{display:flex;flex-direction:column;gap:.5rem;flex-shrink:0;}
+
+/* ═══ BOOKING PAGE — FULL SCREEN STEPPER ═══ */
+.book-page{display:grid;grid-template-columns:1fr 360px;min-height:calc(100vh - 64px);gap:0;}
+.book-main{padding:3rem;overflow-y:auto;}
+.book-aside{
+  background:var(--bg2);border-left:1px solid var(--brd);
+  padding:2.5rem;position:sticky;top:64px;height:calc(100vh - 64px);
+  overflow-y:auto;display:flex;flex-direction:column;gap:1.5rem;
+}
+/* Vertical stepper */
+.v-stepper{display:flex;flex-direction:column;gap:0;margin-bottom:2.5rem;}
+.vs-item{display:flex;gap:1rem;position:relative;}
+.vs-item::before{
+  content:'';position:absolute;left:15px;top:32px;bottom:-24px;width:1px;
+  background:var(--brd);z-index:0;
+}
+.vs-item:last-child::before{display:none;}
+.vs-dot{
+  width:32px;height:32px;border-radius:50%;border:2px solid var(--brd);
+  background:var(--bg);display:flex;align-items:center;justify-content:center;
+  font-size:.72rem;font-weight:700;flex-shrink:0;z-index:1;transition:var(--tr);
+}
+.vs-item.active .vs-dot{border-color:var(--v);color:var(--v);background:rgba(124,58,237,.1);}
+.vs-item.done .vs-dot{background:var(--v);border-color:var(--v);color:#fff;}
+.vs-item.active::before{background:rgba(124,58,237,.3);}
+.vs-item.done::before{background:var(--v);}
+.vs-body{padding-bottom:2.5rem;}
+.vs-label{font-size:.7rem;font-weight:700;letter-spacing:1.5px;color:var(--tx3);margin-bottom:.3rem;}
+.vs-title{font-size:1.1rem;font-weight:700;color:var(--tx);margin-bottom:.2rem;}
+.vs-sub{font-size:.8rem;color:var(--tx2);}
+
+/* service pills grid in booking */
+.book-services{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.8rem;margin-top:1rem;}
+.book-svc-pill{
+  background:var(--card);border:2px solid var(--brd);border-radius:var(--r);
+  padding:1rem;cursor:pointer;transition:var(--tr);
+  display:flex;flex-direction:column;gap:.4rem;
+}
+.book-svc-pill:hover{border-color:var(--brd2);}
+.book-svc-pill.sel{border-color:var(--v);background:rgba(124,58,237,.06);}
+.bsp-icon{font-size:1.5rem;}
+.bsp-name{font-size:.85rem;font-weight:700;}
+.bsp-price{font-size:.78rem;color:var(--v);font-weight:600;}
+.bsp-dur{font-size:.72rem;color:var(--tx2);}
+
+/* specialist row in booking */
+.book-specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.8rem;margin-top:1rem;}
+.book-spec-card{
+  background:var(--card);border:2px solid var(--brd);border-radius:var(--r);
+  padding:1rem;cursor:pointer;transition:var(--tr);text-align:center;
+}
+.book-spec-card:hover{border-color:var(--brd2);}
+.book-spec-card.sel{border-color:var(--v);background:rgba(124,58,237,.06);}
+.bspc-emoji{font-size:2.2rem;margin-bottom:.5rem;}
+.bspc-name{font-size:.8rem;font-weight:700;line-height:1.3;}
+.bspc-role{font-size:.68rem;color:var(--v);}
+
+/* Calendar — compact flat style */
+.flat-cal{background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);overflow:hidden;margin-top:1rem;}
+.fc-head{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 1.5rem;border-bottom:1px solid var(--brd);}
+.fc-month{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;}
+.fc-nav{background:none;border:1px solid var(--brd);color:var(--tx2);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1rem;transition:var(--tr);}
+.fc-nav:hover{border-color:var(--v);color:var(--v);}
+.fc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:0;}
+.fc-dname{text-align:center;font-size:.62rem;font-weight:700;letter-spacing:1px;color:var(--tx3);padding:.7rem 0;background:var(--bg2);}
+.fc-day{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  font-size:.82rem;cursor:pointer;transition:var(--tr);
+  border-radius:0;position:relative;
+}
+.fc-day:hover:not(.past):not(.empty){background:rgba(124,58,237,.1);color:var(--v);}
+.fc-day.today{font-weight:700;color:var(--v);}
+.fc-day.today::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:4px;height:4px;background:var(--v);border-radius:50%;}
+.fc-day.selected{background:var(--v);color:#fff;border-radius:8px;}
+.fc-day.past{color:var(--tx3);cursor:default;}
+
+/* time chips */
+.time-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:1rem;}
+.tc{
+  padding:.5rem;text-align:center;border:1.5px solid var(--brd);
+  border-radius:8px;font-size:.76rem;cursor:pointer;transition:var(--tr);
+  background:var(--bg2);font-weight:500;
+}
+.tc:hover{border-color:var(--v);color:var(--v);}
+.tc.sel{background:var(--v);border-color:var(--v);color:#fff;}
+.tc.busy{opacity:.3;cursor:not-allowed;pointer-events:none;}
+
+/* booking aside summary */
+.ba-hero{
+  background:linear-gradient(135deg,var(--v3),var(--v));
+  border-radius:var(--r2);padding:1.5rem;color:#fff;
+}
+.ba-label{font-size:.65rem;font-weight:700;letter-spacing:2px;opacity:.75;margin-bottom:.3rem;}
+.ba-val{font-size:.95rem;font-weight:600;}
+.ba-price{font-size:2rem;font-weight:800;font-family:'Playfair Display',serif;margin-top:.5rem;}
+.aside-row{display:flex;justify-content:space-between;font-size:.83rem;padding:.6rem 0;border-bottom:1px solid var(--brd);}
+.aside-row:last-child{border:none;}
+.aside-row .k{color:var(--tx2);}
+.aside-row .v{font-weight:600;}
+
+/* ═══ DASHBOARD PAGE ═══ */
+.dash-page{padding:3rem;}
+.dash-top{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+.dash-card{
+  background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);
+  padding:1.5rem;position:relative;overflow:hidden;
+}
+.dash-card::after{
+  content:'';position:absolute;top:-20px;right:-20px;
+  width:80px;height:80px;border-radius:50%;opacity:.08;
+}
+.dc-label{font-size:.7rem;font-weight:700;letter-spacing:1.5px;color:var(--tx3);margin-bottom:.5rem;}
+.dc-val{font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;color:var(--tx);}
+.dc-sub{font-size:.75rem;color:var(--tx2);margin-top:.3rem;display:flex;align-items:center;gap:.3rem;}
+.dc-sub .up{color:#10B981;}.dc-sub .dn{color:#F43F5E;}
+.dc-icon{position:absolute;top:1.2rem;right:1.2rem;font-size:1.5rem;opacity:.4;}
+.dash-grid{display:grid;grid-template-columns:1fr 340px;gap:1.5rem;}
+.appointments-table{background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);overflow:hidden;}
+.at-head{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 1.5rem;border-bottom:1px solid var(--brd);}
+.at-title{font-size:.9rem;font-weight:700;}
+.at-row{
+  display:grid;grid-template-columns:48px 1fr auto;gap:1rem;align-items:center;
+  padding:1rem 1.5rem;border-bottom:1px solid var(--brd);transition:var(--tr);
+}
+.at-row:last-child{border:none;}
+.at-row:hover{background:var(--bg2);}
+.at-num{
+  width:48px;height:48px;border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:800;font-family:'Playfair Display',serif;
+}
+.at-num .d{font-size:1.1rem;line-height:1;}
+.at-num .m{font-size:.55rem;letter-spacing:1px;opacity:.8;}
+.at-service{font-size:.88rem;font-weight:600;margin-bottom:.2rem;}
+.at-spec{font-size:.75rem;color:var(--tx2);}
+.at-time{font-size:.72rem;color:var(--tx2);}
+.status-pill{font-size:.62rem;font-weight:700;letter-spacing:1px;padding:.3rem .8rem;border-radius:20px;white-space:nowrap;}
+.s-confirmed{background:rgba(16,185,129,.1);color:#10B981;}
+.s-pending{background:rgba(245,158,11,.1);color:#F59E0B;}
+.s-completed{background:rgba(124,58,237,.1);color:var(--v);}
+.s-cancelled{background:rgba(244,63,94,.1);color:#F43F5E;}
+/* quick rebook */
+.dash-aside{display:flex;flex-direction:column;gap:1rem;}
+.da-widget{background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);padding:1.5rem;}
+.da-widget-title{font-size:.8rem;font-weight:700;margin-bottom:1rem;}
+.rebook-item{display:flex;align-items:center;gap:.8rem;padding:.6rem 0;border-bottom:1px solid var(--brd);}
+.rebook-item:last-child{border:none;}
+.ri-icon{font-size:1.3rem;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ri-name{font-size:.82rem;font-weight:600;}
+.ri-detail{font-size:.72rem;color:var(--tx2);}
+
+/* ═══ CONFIRMATION PAGE ═══ */
+.conf-page{
+  display:flex;align-items:center;justify-content:center;
+  min-height:calc(100vh - 64px);padding:3rem;
+}
+.conf-wrap{max-width:520px;width:100%;text-align:center;}
+.conf-visual{
+  width:120px;height:120px;border-radius:50%;
+  background:linear-gradient(135deg,var(--v3),var(--v));
+  margin:0 auto 2rem;
+  display:flex;align-items:center;justify-content:center;font-size:3rem;
+  animation:successBounce .7s cubic-bezier(.22,.61,.36,1) forwards;
+}
+.conf-id{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:.78rem;
+  background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.2);
+  color:var(--v);padding:.5rem 1.2rem;border-radius:8px;margin:1rem auto;
+}
+.conf-card{background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);padding:1.5rem;text-align:left;margin:2rem 0;}
+.conf-row{display:flex;justify-content:space-between;align-items:center;padding:.7rem 0;border-bottom:1px solid var(--brd);font-size:.85rem;}
+.conf-row:last-child{border:none;}
+.conf-key{color:var(--tx2);}
+.conf-val{font-weight:600;}
+
+/* ═══ PRICING PAGE — HORIZONTAL CARDS ═══ */
+.price-page{padding:3rem;}
+.price-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem;}
+.pc{
+  background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);
+  padding:2.5rem 2rem;transition:var(--tr);position:relative;
+}
+.pc:hover{transform:translateY(-6px);}
+.pc.featured{border-color:var(--v);border-width:2px;}
+.pc-badge{
+  position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  background:var(--v);color:#fff;font-size:.65rem;font-weight:700;letter-spacing:1.5px;
+  padding:.3rem 1rem;border-radius:20px;white-space:nowrap;
+}
+.pc-plan{font-size:.68rem;font-weight:700;letter-spacing:3px;color:var(--v);margin-bottom:1rem;}
+.pc-price{font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:800;color:var(--tx);line-height:1;margin-bottom:.3rem;}
+.pc-price sup{font-size:1.2rem;vertical-align:top;margin-top:.6rem;display:inline-block;}
+.pc-period{font-size:.82rem;color:var(--tx2);}
+.pc-desc{font-size:.83rem;color:var(--tx2);line-height:1.7;margin:1.5rem 0;}
+.pc-feats{list-style:none;margin-bottom:2rem;}
+.pc-feats li{font-size:.83rem;padding:.5rem 0;border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:.6rem;color:var(--tx2);}
+.pc-feats li::before{content:'✓';color:var(--emerald);font-weight:700;flex-shrink:0;}
+.pc-feats li.off::before{content:'×';color:var(--tx3);}
+.pc-feats li.off{color:var(--tx3);}
+
+/* FAQ */
+.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:3rem;}
+.faq-card{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:1.5rem;transition:var(--tr);}
+.faq-card:hover{border-color:var(--brd2);}
+.fq{font-size:.9rem;font-weight:700;margin-bottom:.8rem;color:var(--tx);}
+.fa{font-size:.82rem;color:var(--tx2);line-height:1.7;}
+
+/* ═══ BLOG PAGE — MAGAZINE LAYOUT ═══ */
+.blog-page{padding:3rem;}
+.blog-magazine{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:1.5rem;}
+.blog-feat{grid-column:1/-1;background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);overflow:hidden;display:grid;grid-template-columns:1fr 1fr;cursor:pointer;transition:var(--tr);}
+.blog-feat:hover{border-color:var(--brd2);box-shadow:0 20px 50px rgba(124,58,237,.1);}
+.bf-img{height:100%;min-height:280px;overflow:hidden;}
+.bf-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease;}
+.blog-feat:hover .bf-img img{transform:scale(1.06);}
+.bf-body{padding:2.5rem;}
+.bf-cat{font-size:.65rem;font-weight:700;letter-spacing:2px;background:rgba(124,58,237,.1);color:var(--v);padding:.3rem .8rem;border-radius:20px;display:inline-block;margin-bottom:1rem;}
+.bf-title{font-size:1.5rem;font-weight:700;letter-spacing:-.5px;line-height:1.3;margin-bottom:1rem;}
+.bf-excerpt{font-size:.85rem;color:var(--tx2);line-height:1.7;}
+.bf-meta{font-size:.72rem;color:var(--tx3);margin-top:1.5rem;}
+.blog-card-s{background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);overflow:hidden;cursor:pointer;transition:var(--tr);}
+.blog-card-s:hover{border-color:var(--brd2);transform:translateY(-3px);}
+.bcs-img{height:180px;overflow:hidden;position:relative;}
+.bcs-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease;}
+.blog-card-s:hover .bcs-img img{transform:scale(1.08);}
+.bcs-cat{position:absolute;top:.8rem;left:.8rem;font-size:.62rem;font-weight:700;letter-spacing:1px;background:var(--v);color:#fff;padding:.25rem .7rem;border-radius:20px;}
+.bcs-body{padding:1.2rem;}
+.bcs-title{font-size:.95rem;font-weight:700;line-height:1.3;margin-bottom:.5rem;}
+.bcs-meta{font-size:.7rem;color:var(--tx3);}
+
+/* ═══ CONTACT PAGE ═══ */
+.contact-page{padding:3rem;display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;}
+.contact-left{}
+.contact-cards{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2rem;}
+.cc-card{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:1.3rem;transition:var(--tr);}
+.cc-card:hover{border-color:var(--brd2);}
+.cc-icon{font-size:1.5rem;margin-bottom:.7rem;}
+.cc-label{font-size:.65rem;font-weight:700;letter-spacing:2px;color:var(--tx3);margin-bottom:.3rem;}
+.cc-val{font-size:.85rem;line-height:1.6;}
+.contact-map{height:200px;background:var(--bg2);border-radius:var(--r);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;margin-top:1rem;flex-direction:column;gap:.5rem;color:var(--tx3);}
+.contact-right{}
+.contact-form{background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);padding:2rem;}
+.cf-title{font-size:1.1rem;font-weight:700;margin-bottom:1.5rem;}
+/* form elements */
+.fg{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem;}
+.fl{font-size:.7rem;font-weight:600;letter-spacing:1px;color:var(--tx2);}
+.fi{padding:.75rem 1rem;background:var(--bg2);border:1.5px solid var(--brd);color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;border-radius:10px;outline:none;transition:var(--tr);width:100%;}
+.fi:focus{border-color:var(--v);box-shadow:0 0 0 3px rgba(124,58,237,.1);}
+.fi::placeholder{color:var(--tx3);}
+textarea.fi{resize:vertical;min-height:110px;}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+
+/* ═══ BUTTONS ═══ */
+.btn{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.7rem 1.5rem;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.83rem;font-weight:600;cursor:pointer;transition:var(--tr);border:none;
+}
+.btn-v{background:linear-gradient(135deg,var(--v3),var(--v));color:#fff;}
+.btn-v:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(124,58,237,.35);}
+.btn-ghost{background:none;border:1.5px solid var(--brd);color:var(--tx2);}
+.btn-ghost:hover{border-color:var(--v);color:var(--v);}
+.btn-sm{padding:.5rem 1rem;font-size:.76rem;}
+
+/* ═══ MOBILE OVERLAY NAV ═══ */
+.mob-nav-ov{
+  display:none;position:fixed;inset:0;z-index:1001;
+  background:var(--bg);flex-direction:column;
+  padding:2rem;
+}
+.mob-nav-ov.open{display:flex;}
+.mob-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:2.5rem;}
+.mob-links{display:flex;flex-direction:column;gap:.5rem;flex:1;}
+.mob-link{
+  display:flex;align-items:center;gap:1rem;padding:1rem;
+  border-radius:12px;cursor:pointer;transition:var(--tr);
+  font-size:1rem;font-weight:500;color:var(--tx2);border:none;background:none;
+  font-family:'Plus Jakarta Sans',sans-serif;text-align:left;
+}
+.mob-link:hover,.mob-link.active{background:rgba(124,58,237,.1);color:var(--v);}
+.mob-footer{margin-top:auto;display:flex;gap:.8rem;flex-wrap:wrap;}
+
+/* ═══ MOBILE TOP BAR ═══ */
+.mob-top-bar{
+  display:none;position:fixed;top:0;left:0;right:0;height:60px;z-index:999;
+  background:var(--nav);border-bottom:1px solid var(--brd);
+  padding:0 1.2rem;align-items:center;justify-content:space-between;
+  backdrop-filter:blur(20px);
+}
+
+/* ═══ HOME BODY — RESPONSIVE LAYOUT ═══ */
+.home-body-inner{padding:4rem;}
+.home-section-block{margin-bottom:4rem;}
+.home-section-hdr{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;
+}
+.home-eyebrow{
+  font-size:.68rem;font-weight:700;letter-spacing:3px;
+  color:var(--v);margin-bottom:.5rem;text-transform:uppercase;
+}
+.home-section-title{
+  font-size:clamp(1.8rem,3vw,2.5rem);font-weight:800;letter-spacing:-1.5px;
+}
+.home-svc-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem;
+}
+/* How it works grid */
+.home-how-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:3rem;
+  margin-bottom:4rem;align-items:start;
+}
+.home-how-left{}
+.home-how-title{
+  font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;
+  letter-spacing:-1px;margin-bottom:2rem;
+}
+.home-steps-list{display:flex;flex-direction:column;gap:1.2rem;}
+/* Availability card */
+.home-avail-card{
+  background:var(--bg2);border:1px solid var(--brd);
+  border-radius:var(--r2);padding:2.5rem;
+  position:relative;overflow:hidden;
+}
+.home-avail-glow{
+  position:absolute;top:-40px;right:-40px;
+  width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,58,237,.12),transparent);
+  pointer-events:none;
+}
+.home-avail-label{
+  font-size:.7rem;font-weight:700;letter-spacing:2px;
+  color:var(--tx3);margin-bottom:1.5rem;text-transform:uppercase;
+}
+.home-avail-list{display:flex;flex-direction:column;gap:.8rem;}
+/* Testimonials grid */
+.home-tests-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;
+}
+
+/* ── Responsive: home body ── */
+@media(max-width:1200px){
+  .home-how-grid{gap:2rem;}
+}
+@media(max-width:1024px){
+  .home-body-inner{padding:3rem 2rem;}
+  .home-svc-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));}
+}
+@media(max-width:768px){
+  .home-body-inner{padding:2.5rem 1.5rem;}
+  .home-how-grid{grid-template-columns:1fr;gap:2rem;margin-bottom:3rem;}
+  .home-section-title{font-size:clamp(1.6rem,5vw,2rem);}
+  .home-how-title{font-size:clamp(1.5rem,5vw,2rem);margin-bottom:1.5rem;}
+  .home-avail-card{padding:1.8rem;}
+  .home-tests-grid{grid-template-columns:1fr;}
+  .home-svc-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+}
+@media(max-width:600px){
+  .home-body-inner{padding:2rem 1rem;}
+  .home-section-block{margin-bottom:3rem;}
+  .home-section-hdr{flex-direction:column;align-items:flex-start;}
+  .home-svc-grid{grid-template-columns:1fr 1fr;}
+  .home-how-grid{gap:1.5rem;margin-bottom:2.5rem;}
+  .home-avail-card{padding:1.4rem;}
+  .home-avail-label{margin-bottom:1rem;}
+  .home-tests-grid{grid-template-columns:1fr;}
+}
+@media(max-width:400px){
+  .home-body-inner{padding:1.5rem .85rem;}
+  .home-svc-grid{grid-template-columns:1fr;}
+}
+
+/* ═══ FONTAWESOME ICON HELPERS ═══ */
+/* Sized icon box for quick-book cards */
+.qbc-icon-box{
+  width:42px;height:42px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;color:#fff;flex-shrink:0;
+}
+/* Booking detail form grid (responsive) */
+.bk-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1rem;}
+.bk-detail-full{grid-column:1/-1;}
+/* FA icons in sn-logo-mark */
+.sn-logo-mark i{font-size:1.1rem;color:#fff;}
+/* Form label icon sizing */
+.fl i{font-size:.6rem;}
+/* Contact card icon color */
+.cc-icon i{font-size:1.3rem;color:var(--v);}
+/* Ticker FA icons */
+.ticker-item i{opacity:.75;font-size:.7rem;}
+/* Page transition */
+.page.active{animation:pageIn .25s ease;}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ RESPONSIVE ═══ */
+html,body{max-width:100%;overflow-x:hidden;}
+@media(max-width:1200px){
+  .home-hero{grid-template-columns:1fr 360px;}
+  .bento{grid-auto-rows:100px;}
+  .dash-top{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:1024px){
+  .side-nav{display:none;}
+  .top-bar{left:0;padding:0 1.2rem;}
+  .main{margin-left:0;}
+  .mob-top-bar{display:flex;}
+  .top-bar{display:none;}
+  .main{padding-top:60px;}
+  .home-hero{grid-template-columns:1fr;min-height:auto;}
+  .hh-right{display:none;}
+  .book-page{grid-template-columns:1fr;}
+  .book-aside{display:none;}
+  .spec-layout{grid-template-columns:1fr;}
+  .spec-sidebar{position:static;}
+  .dash-grid{grid-template-columns:1fr;}
+  .price-cards{grid-template-columns:1fr;}
+  .price-cards .pc{max-width:420px;margin:0 auto;}
+  .contact-page{grid-template-columns:1fr;}
+  .faq-grid{grid-template-columns:1fr;}
+  .blog-magazine{grid-template-columns:1fr;}
+  .blog-feat{grid-template-columns:1fr;}
+  .bf-img{min-height:200px;}
+}
+@media(max-width:768px){
+  .hh-left{padding:3rem 1.5rem;}
+  .hh-h1{font-size:clamp(2.5rem,9vw,4rem);letter-spacing:-2px;}
+  .services-page,.spec-page,.dash-page,.price-page,.blog-page,.contact-page{padding:1.5rem;}
+  .book-main{padding:1.5rem;}
+  .bento{grid-template-columns:1fr 1fr;grid-auto-rows:auto;}
+  .bc-wide,.bc-tall,.bc-med,.bc-small,.bc-hero{grid-column:span 1;grid-row:span 1;}
+  .bento-cell{min-height:140px;}
+  .dash-top{grid-template-columns:1fr 1fr;}
+  .contact-cards{grid-template-columns:1fr;}
+  .time-chips,.tc{grid-template-columns:repeat(3,1fr);}
+  .spec-card-h{grid-template-columns:70px 1fr;}
+  .sch-avatar{width:70px;height:70px;}
+  .sch-actions{display:none;}
+  .book-services{grid-template-columns:repeat(2,1fr);}
+  .book-specs{grid-template-columns:repeat(3,1fr);}
+}
+@media(max-width:600px){
+  .hh-actions{flex-direction:column;}
+  .hh-actions .btn{width:100%;justify-content:center;}
+  .bento{grid-template-columns:1fr;}
+  .book-services{grid-template-columns:1fr 1fr;}
+  .book-specs{grid-template-columns:repeat(2,1fr);}
+  .time-chips{grid-template-columns:repeat(2,1fr);}
+  .dash-top{grid-template-columns:1fr;}
+  .hh-numbers{gap:1.5rem;}
+  .conf-page{padding:1.5rem;}
+  .bk-detail-grid{grid-template-columns:1fr;}
+  .bk-detail-full{grid-column:1;}
+  .blog-feat{grid-template-columns:1fr;}
+}
+@media(max-width:400px){
+  .hh-h1{letter-spacing:-1px;}
+  .book-services{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body data-theme="light">
+
+<!-- ═══ LOADER ═══ -->
+<div id="loader">
+  <div class="ld-logo">AAYI</div>
+  <div class="ld-progress"><div class="ld-progress-bar"></div></div>
+  <div class="ld-code">// initialising AAYI..</div>
+</div>
+
+<!-- ═══ CURSOR ═══ -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ═══ TOAST ═══ -->
+<div id="toast"><div class="ti" id="ti"><i class="fa-solid fa-check"></i></div><span id="tm">Done!</span></div>
+
+<!-- ═══ MOBILE OVERLAY NAV ═══ -->
+<div class="mob-nav-ov" id="mobNav">
+  <div class="mob-head">
+    <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:800">AAY<span style="color:var(--v)">I</span></div>
+    <button onclick="closeMobNav()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--tx2)"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="mob-links">
+    <button class="mob-link active" onclick="goPage('home');closeMobNav()"><i class="fa-solid fa-house"></i> Home</button>
+    <button class="mob-link" onclick="goPage('services');closeMobNav()"><i class="fa-solid fa-grid-2"></i> Services</button>
+    <button class="mob-link" onclick="goPage('specialists');closeMobNav()"><i class="fa-solid fa-user-doctor"></i> Specialists</button>
+    <button class="mob-link" onclick="goPage('booking');closeMobNav()"><i class="fa-solid fa-calendar-plus"></i> Book Appointment</button>
+    <button class="mob-link" onclick="goPage('dashboard');closeMobNav()"><i class="fa-solid fa-chart-line"></i> My Bookings</button>
+    <button class="mob-link" onclick="goPage('pricing');closeMobNav()"><i class="fa-solid fa-tag"></i> Pricing</button>
+    <button class="mob-link" onclick="goPage('blog');closeMobNav()"><i class="fa-solid fa-newspaper"></i> Blog</button>
+    <button class="mob-link" onclick="goPage('contact');closeMobNav()"><i class="fa-solid fa-envelope"></i> Contact</button>
+  </div>
+  <div class="mob-footer">
+    <button class="btn btn-v" onclick="goPage('booking');closeMobNav()"><i class="fa-solid fa-calendar-plus"></i> Book Now</button>
+    <button class="btn btn-ghost" onclick="toggleTheme()"><i class="fa-solid fa-moon" id="mobThemeIcon"></i> Theme</button>
+  </div>
+</div>
+
+<!-- ═══ MOBILE TOP BAR ═══ -->
+<div class="mob-top-bar">
+  <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:800;cursor:pointer" onclick="goPage('home')">AAY<span style="color:var(--v)">I</span></div>
+  <div style="display:flex;gap:.5rem;align-items:center">
+    <button class="tb-theme" onclick="toggleTheme()" id="mobThemeBtn"><i class="fa-solid fa-moon"></i></button>
+    <button class="btn btn-v btn-sm" onclick="goPage('booking')"><i class="fa-solid fa-calendar-plus"></i> Book</button>
+    <button class="tb-btn" onclick="openMobNav()"><i class="fa-solid fa-bars"></i></button>
+  </div>
+</div>
+
+<!-- ═══ SIDE NAV ═══ -->
+<nav class="side-nav" id="sideNav">
+  <div class="sn-logo" onclick="goPage('home')">
+    <div class="sn-logo-mark"><i class="fa-solid fa-calendar-check"></i></div>
+    <div class="sn-logo-text">AAY<em>I</em></div>
+  </div>
+  <a class="sn-link active" id="snl-home" onclick="goPage('home')"><div class="sn-icon"><i class="fa-solid fa-house"></i></div><span class="sn-label">Home</span></a>
+  <a class="sn-link" id="snl-services" onclick="goPage('services')"><div class="sn-icon"><i class="fa-solid fa-grid-2"></i></div><span class="sn-label">Services</span></a>
+  <a class="sn-link" id="snl-specialists" onclick="goPage('specialists')"><div class="sn-icon"><i class="fa-solid fa-user-doctor"></i></div><span class="sn-label">Specialists</span></a>
+  <a class="sn-link" id="snl-booking" onclick="goPage('booking')"><div class="sn-icon"><i class="fa-solid fa-calendar-plus"></i></div><span class="sn-label">Book Now</span></a>
+  <div class="sn-divider"></div>
+  <a class="sn-link" id="snl-dashboard" onclick="goPage('dashboard')"><div class="sn-icon"><i class="fa-solid fa-chart-line"></i></div><span class="sn-label">My Bookings</span><div class="sn-badge" id="snBadge">5</div></a>
+  <a class="sn-link" id="snl-pricing" onclick="goPage('pricing')"><div class="sn-icon"><i class="fa-solid fa-tag"></i></div><span class="sn-label">Pricing</span></a>
+  <a class="sn-link" id="snl-blog" onclick="goPage('blog')"><div class="sn-icon"><i class="fa-solid fa-newspaper"></i></div><span class="sn-label">Blog</span></a>
+  <a class="sn-link" id="snl-contact" onclick="goPage('contact')"><div class="sn-icon"><i class="fa-solid fa-envelope"></i></div><span class="sn-label">Contact</span></a>
+  <div class="sn-bottom">
+    <div class="sn-divider"></div>
+    <a class="sn-link" onclick="toggleTheme()"><div class="sn-icon"><i class="fa-solid fa-moon" id="themeIcon"></i></div><span class="sn-label" id="themeLabel">Dark Mode</span></a>
+  </div>
+</nav>
+
+<!-- ═══ TOP BAR ═══ -->
+<div class="top-bar" id="topBar">
+  <div class="tb-page-title" id="topBarTitle">Home</div>
+  <div class="tb-right">
+    <div class="tb-search" onclick="alert('Search coming soon!')"><i class="fa-solid fa-magnifying-glass"></i> <span>Search services, specialists...</span></div>
+    <button class="tb-btn" onclick="goPage('dashboard')" title="My Bookings"><i class="fa-solid fa-calendar-check"></i></button>
+    <button class="tb-theme" onclick="toggleTheme()" id="themeBtn"><i class="fa-solid fa-moon"></i> Dark</button>
+    <button class="tb-cta" onclick="goPage('booking')"><i class="fa-solid fa-plus"></i> New Booking</button>
+    <div class="tb-avatar"><i class="fa-solid fa-user"></i></div>
+  </div>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+
+<!-- ────────── HOME ────────── -->
+<div class="page active" id="page-home">
+  <div class="home-hero">
+    <div class="hh-left">
+      <canvas id="hero-canvas"></canvas>
+      <div class="hh-tag"><i class="fa-solid fa-circle-check"></i> SMART APPOINTMENT PLATFORM</div>
+      <h1 class="hh-h1">
+        Book <span class="vline">Any</span><br>
+        Service. <span class="block">Instantly.</span>
+      </h1>
+      <p class="hh-desc">One platform for all your professional appointments — medical, wellness, fitness, legal. Smart scheduling, zero hassle.</p>
+      <div class="hh-actions">
+        <button class="btn btn-v" onclick="goPage('booking')"><i class="fa-solid fa-calendar-plus"></i> Book Appointment — Free</button>
+        <button class="btn btn-ghost" onclick="goPage('services')"><i class="fa-solid fa-grid-2"></i> Explore Services</button>
+      </div>
+      <div class="hh-numbers">
+        <div class="hh-num"><div class="hh-num-val" id="hn1">—</div><div class="hh-num-lbl">BOOKINGS MADE</div></div>
+        <div class="hh-num"><div class="hh-num-val" id="hn2">—</div><div class="hh-num-lbl">SPECIALISTS</div></div>
+        <div class="hh-num"><div class="hh-num-val" id="hn3">—</div><div class="hh-num-lbl">HAPPY CLIENTS</div></div>
+      </div>
+    </div>
+    <div class="hh-right">
+      <div class="hh-panel-title">POPULAR RIGHT NOW</div>
+      <div class="quick-book-card" onclick="goPage('booking')">
+        <div class="qbc-row">
+          <div class="qbc-icon qbc-icon-box" style="background:linear-gradient(135deg,#0D7A72,#10B981)"><i class="fa-solid fa-stethoscope"></i></div>
+          <div class="qbc-tag" style="background:rgba(16,185,129,.1);color:#10B981">MEDICAL</div>
+        </div>
+        <div class="qbc-name">General Consultation</div>
+        <div class="qbc-spec"><i class="fa-solid fa-user-doctor"></i> Dr. Priya Nair · Cardiologist</div>
+        <div class="qbc-footer">
+          <div class="qbc-time"><i class="fa-regular fa-clock"></i> 30 min · Today</div>
+          <div class="qbc-price">₹600</div>
+        </div>
+      </div>
+      <div class="quick-book-card" onclick="goPage('booking')">
+        <div class="qbc-row">
+          <div class="qbc-icon qbc-icon-box" style="background:linear-gradient(135deg,#5B21B6,#8B5CF6)"><i class="fa-solid fa-brain"></i></div>
+          <div class="qbc-tag" style="background:rgba(124,58,237,.1);color:var(--v)">WELLNESS</div>
+        </div>
+        <div class="qbc-name">Mental Health Session</div>
+        <div class="qbc-spec"><i class="fa-solid fa-user-doctor"></i> Ms. Kavitha Iyer · Psychologist</div>
+        <div class="qbc-footer">
+          <div class="qbc-time"><i class="fa-regular fa-clock"></i> 60 min · Tomorrow</div>
+          <div class="qbc-price">₹1,200</div>
+        </div>
+      </div>
+      <div class="quick-book-card" onclick="goPage('booking')">
+        <div class="qbc-row">
+          <div class="qbc-icon qbc-icon-box" style="background:linear-gradient(135deg,#B45309,#F59E0B)"><i class="fa-solid fa-dumbbell"></i></div>
+          <div class="qbc-tag" style="background:rgba(245,158,11,.1);color:#F59E0B">FITNESS</div>
+        </div>
+        <div class="qbc-name">Personal Training</div>
+        <div class="qbc-spec"><i class="fa-solid fa-person-running"></i> Mr. Vikram Singh · Trainer</div>
+        <div class="qbc-footer">
+          <div class="qbc-time"><i class="fa-regular fa-clock"></i> 60 min · Thu</div>
+          <div class="qbc-price">₹700</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker">
+    <div class="ticker-inner" id="tickerInner"></div>
+  </div>
+
+  <!-- HOME BODY — stacked asymmetric sections -->
+  <div class="home-body-inner">
+
+    <!-- Services teaser -->
+    <div class="home-section-block" data-aos="fade-up">
+      <div class="home-section-hdr">
+        <div>
+          <div class="home-eyebrow">WHAT WE OFFER</div>
+          <h2 class="home-section-title">Services for every need</h2>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="goPage('services')">View all 12 services <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+      <div class="home-svc-grid" id="home-svc-mini"></div>
+    </div>
+
+    <!-- How it works + Availability -->
+    <div class="home-how-grid" data-aos="fade-up">
+      <div class="home-how-left">
+        <div class="home-eyebrow">HOW IT WORKS</div>
+        <h2 class="home-how-title">4 steps to your appointment</h2>
+        <div id="home-steps" class="home-steps-list"></div>
+      </div>
+      <div class="home-avail-card">
+        <div class="home-avail-glow"></div>
+        <div class="home-avail-label">TODAY'S AVAILABILITY</div>
+        <div id="avail-list" class="home-avail-list"></div>
+      </div>
+    </div>
+
+    <!-- Testimonials -->
+    <div data-aos="fade-up">
+      <div class="home-eyebrow">REVIEWS</div>
+      <h2 class="home-section-title" style="margin-bottom:1.5rem">Trusted by thousands</h2>
+      <div class="home-tests-grid" id="home-tests"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────── SERVICES ────────── -->
+<div class="page" id="page-services">
+  <div class="services-page">
+    <div class="page-heading" data-aos="fade-up">
+      <div class="sub">SERVICES</div>
+      <h2>Everything you need,<br>all in one place.</h2>
+      <p>Browse and book from our full catalogue of professional services.</p>
+    </div>
+    <div class="bento" id="bento-grid"></div>
+  </div>
+</div>
+
+<!-- ────────── SPECIALISTS ────────── -->
+<div class="page" id="page-specialists">
+  <div class="spec-page">
+    <div class="page-heading" data-aos="fade-up">
+      <div class="sub">SPECIALISTS</div>
+      <h2>Expert professionals,<br>verified & ready.</h2>
+    </div>
+    <div class="spec-layout">
+      <div class="spec-sidebar">
+        <div class="spec-sidebar-title">FILTER BY CATEGORY</div>
+        <div id="spec-filters"></div>
+      </div>
+      <div class="spec-cards" id="spec-cards-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────── BOOKING ────────── -->
+<div class="page" id="page-booking">
+  <div class="book-page">
+    <div class="book-main">
+      <div style="margin-bottom:2rem" data-aos="fade-up">
+        <div style="font-size:.68rem;font-weight:700;letter-spacing:3px;color:var(--v);margin-bottom:.5rem">NEW APPOINTMENT</div>
+        <h2 style="font-size:2rem;font-weight:800;letter-spacing:-1px">Book your appointment</h2>
+      </div>
+      <!-- vertical stepper -->
+      <div class="v-stepper" id="vStepper">
+        <!-- Step 1 -->
+        <div class="vs-item done" id="bst1">
+          <div class="vs-dot"><i class="fa-solid fa-check" style="font-size:.62rem"></i></div>
+          <div class="vs-body">
+            <div class="vs-label">STEP 01</div>
+            <div class="vs-title">Choose a Service</div>
+            <div class="book-services" id="bk-services"></div>
+          </div>
+        </div>
+        <!-- Step 2 -->
+        <div class="vs-item active" id="bst2">
+          <div class="vs-dot">2</div>
+          <div class="vs-body">
+            <div class="vs-label">STEP 02</div>
+            <div class="vs-title">Select a Specialist</div>
+            <div class="book-specs" id="bk-specs"></div>
+          </div>
+        </div>
+        <!-- Step 3 -->
+        <div class="vs-item" id="bst3">
+          <div class="vs-dot">3</div>
+          <div class="vs-body">
+            <div class="vs-label">STEP 03</div>
+            <div class="vs-title">Pick Date & Time</div>
+            <div class="flat-cal" id="flatCal">
+              <div class="fc-head">
+                <button class="fc-nav" onclick="changeMonth(-1)">‹</button>
+                <div class="fc-month" id="fcMonth">January 2025</div>
+                <button class="fc-nav" onclick="changeMonth(1)">›</button>
+              </div>
+              <div class="fc-grid">
+                <div class="fc-dname">S</div><div class="fc-dname">M</div><div class="fc-dname">T</div>
+                <div class="fc-dname">W</div><div class="fc-dname">T</div><div class="fc-dname">F</div><div class="fc-dname">S</div>
+              </div>
+              <div class="fc-grid" id="fcDays" style="padding:.5rem;"></div>
+            </div>
+            <div class="time-chips" id="timeChips" style="margin-top:1rem"></div>
+          </div>
+        </div>
+        <!-- Step 4 -->
+        <div class="vs-item" id="bst4">
+          <div class="vs-dot">4</div>
+          <div class="vs-body">
+            <div class="vs-label">STEP 04</div>
+            <div class="vs-title">Your Details</div>
+            <div class="bk-detail-grid">
+              <div class="fg"><label class="fl"><i class="fa-solid fa-user"></i> FIRST NAME</label><input class="fi" id="bk-fn" placeholder="Arjun"/></div>
+              <div class="fg"><label class="fl"><i class="fa-solid fa-user"></i> LAST NAME</label><input class="fi" id="bk-ln" placeholder="Sharma"/></div>
+              <div class="fg"><label class="fl"><i class="fa-solid fa-envelope"></i> EMAIL</label><input class="fi" id="bk-em" placeholder="arjun@email.com" type="email"/></div>
+              <div class="fg"><label class="fl"><i class="fa-solid fa-phone"></i> PHONE</label><input class="fi" id="bk-ph" placeholder="+91 9876543210"/></div>
+              <div class="fg bk-detail-full"><label class="fl"><i class="fa-solid fa-note-sticky"></i> NOTES (OPTIONAL)</label><textarea class="fi" id="bk-nt" placeholder="Any symptoms or special requirements..."></textarea></div>
+            </div>
+            <button class="btn btn-v" style="margin-top:1.5rem;width:100%;justify-content:center;padding:1rem" onclick="doBooking()"><i class="fa-solid fa-calendar-check"></i> Confirm Appointment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- aside summary (hidden on mobile) -->
+    <div class="book-aside" id="bookAside">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:2px;color:var(--tx3)">APPOINTMENT SUMMARY</div>
+      <div class="ba-hero" id="baHero">
+        <div class="ba-label">TOTAL AMOUNT</div>
+        <div class="ba-price" id="baPrice">₹—</div>
+      </div>
+      <div>
+        <div class="aside-row"><span class="k"><i class="fa-solid fa-briefcase-medical" style="color:var(--v);font-size:.7rem"></i> Service</span><span class="v" id="asService">—</span></div>
+        <div class="aside-row"><span class="k"><i class="fa-solid fa-user-doctor" style="color:var(--v);font-size:.7rem"></i> Specialist</span><span class="v" id="asSpec">—</span></div>
+        <div class="aside-row"><span class="k"><i class="fa-regular fa-calendar" style="color:var(--v);font-size:.7rem"></i> Date</span><span class="v" id="asDate">—</span></div>
+        <div class="aside-row"><span class="k"><i class="fa-regular fa-clock" style="color:var(--v);font-size:.7rem"></i> Time</span><span class="v" id="asTime">—</span></div>
+        <div class="aside-row"><span class="k"><i class="fa-solid fa-hourglass-half" style="color:var(--v);font-size:.7rem"></i> Duration</span><span class="v" id="asDur">—</span></div>
+      </div>
+      <div style="margin-top:auto;background:var(--bg2);border-radius:var(--r);padding:1rem;font-size:.78rem;color:var(--tx2);display:flex;align-items:flex-start;gap:.5rem">
+        <i class="fa-solid fa-lock" style="color:var(--v);margin-top:.1rem;flex-shrink:0"></i>
+        <span>Your data is encrypted and protected. We never share your information.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────── CONFIRMATION ────────── -->
+<div class="page" id="page-confirmation">
+  <div class="conf-page">
+    <div class="conf-wrap">
+      <div class="conf-visual"><i class="fa-solid fa-check"></i></div>
+      <h1 style="font-size:2.5rem;font-weight:800;letter-spacing:-1.5px;margin-bottom:.5rem">Booked!</h1>
+      <p style="color:var(--tx2);font-size:.95rem;line-height:1.7">Your appointment is confirmed. A confirmation has been sent to your email.</p>
+      <div class="conf-id" id="confId"><i class="fa-solid fa-hashtag"></i> APT-2025-0001</div>
+      <div class="conf-card" id="confCard"></div>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-v" onclick="goPage('dashboard')"><i class="fa-solid fa-chart-line"></i> View My Bookings</button>
+        <button class="btn btn-ghost" onclick="goPage('home')"><i class="fa-solid fa-house"></i> Back to Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────── DASHBOARD ────────── -->
+<div class="page" id="page-dashboard">
+  <div class="dash-page">
+    <div style="margin-bottom:2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+      <div>
+        <div style="font-size:.68rem;font-weight:700;letter-spacing:3px;color:var(--v);margin-bottom:.3rem">WELCOME BACK</div>
+        <h2 style="font-size:1.8rem;font-weight:800;letter-spacing:-1px">My Dashboard</h2>
+      </div>
+      <button class="btn btn-v" onclick="goPage('booking')"><i class="fa-solid fa-plus"></i> New Appointment</button>
+    </div>
+    <!-- KPI Cards -->
+    <div class="dash-top">
+      <div class="dash-card" style="border-left:4px solid var(--v)"><div class="dc-icon"><i class="fa-solid fa-calendar-days" style="color:var(--v)"></i></div><div class="dc-label">TOTAL BOOKINGS</div><div class="dc-val">12</div><div class="dc-sub"><span class="up"><i class="fa-solid fa-arrow-up"></i> 3</span> this month</div></div>
+      <div class="dash-card" style="border-left:4px solid #10B981"><div class="dc-icon"><i class="fa-solid fa-circle-check" style="color:#10B981"></i></div><div class="dc-label">CONFIRMED</div><div class="dc-val">8</div><div class="dc-sub"><span class="up"><i class="fa-solid fa-arrow-up"></i> 2</span> upcoming</div></div>
+      <div class="dash-card" style="border-left:4px solid #F59E0B"><div class="dc-icon"><i class="fa-solid fa-hourglass-half" style="color:#F59E0B"></i></div><div class="dc-label">PENDING</div><div class="dc-val">3</div><div class="dc-sub"><span>Awaiting confirmation</span></div></div>
+      <div class="dash-card" style="border-left:4px solid #F43F5E"><div class="dc-icon"><i class="fa-solid fa-rupee-sign" style="color:#F43F5E"></i></div><div class="dc-label">TOTAL SPENT</div><div class="dc-val">₹6.4k</div><div class="dc-sub"><span class="up"><i class="fa-solid fa-arrow-up"></i> ₹1,800</span> this month</div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="appointments-table">
+        <div class="at-head">
+          <div class="at-title">All Appointments</div>
+          <div style="display:flex;gap:.5rem">
+            <button class="btn btn-ghost btn-sm active-tab" onclick="filterDash('all',this)">All</button>
+            <button class="btn btn-ghost btn-sm" onclick="filterDash('confirmed',this)">Confirmed</button>
+            <button class="btn btn-ghost btn-sm" onclick="filterDash('pending',this)">Pending</button>
+          </div>
+        </div>
+        <div id="dashList"></div>
+      </div>
+      <div class="dash-aside">
+        <div class="da-widget">
+          <div class="da-widget-title"><i class="fa-solid fa-rotate-right" style="color:var(--v)"></i> Quick Rebook</div>
+          <div id="rebookList"></div>
+        </div>
+        <div class="da-widget" style="background:linear-gradient(135deg,var(--v3),var(--v));border:none;color:#fff">
+          <div style="font-size:.72rem;font-weight:700;letter-spacing:1.5px;opacity:.75;margin-bottom:.5rem">NEXT APPOINTMENT</div>
+          <div style="font-size:1.1rem;font-weight:700;margin-bottom:.3rem">General Consultation</div>
+          <div style="font-size:.82rem;opacity:.8;margin-bottom:.5rem;display:flex;align-items:center;gap:.35rem"><i class="fa-solid fa-user-doctor"></i> Dr. Priya Nair</div>
+          <div style="font-size:.8rem;opacity:.7;display:flex;align-items:center;gap:.35rem"><i class="fa-regular fa-calendar"></i> Jan 20 · 10:00 AM</div>
+          <button style="margin-top:1.2rem;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;padding:.5rem 1rem;border-radius:8px;font-family:'Plus Jakarta Sans';font-size:.75rem;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:.4rem"><i class="fa-solid fa-arrow-right"></i> View Details</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────── PRICING ────────── -->
+<div class="page" id="page-pricing">
+  <div class="price-page">
+    <div class="page-heading" data-aos="fade-up">
+      <div class="sub">PRICING</div>
+      <h2>Plans that scale<br>with your needs.</h2>
+      <p>Simple, transparent pricing. No hidden fees. Start free, upgrade anytime.</p>
+    </div>
+    <div class="price-cards" id="priceCards"></div>
+    <div style="margin-top:4rem" data-aos="fade-up">
+      <div class="sub" style="font-size:.68rem;font-weight:700;letter-spacing:3px;color:var(--v);margin-bottom:1.5rem;display:flex;align-items:center;gap:.5rem"><span style="width:20px;height:2px;background:var(--v);border-radius:2px;display:inline-block"></span>FREQUENTLY ASKED</div>
+      <div class="faq-grid" id="faqGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────── BLOG ────────── -->
+<div class="page" id="page-blog">
+  <div class="blog-page">
+    <div class="page-heading" data-aos="fade-up">
+      <div class="sub">BLOG</div>
+      <h2>Health & Wellness<br>Insights.</h2>
+    </div>
+    <div class="blog-magazine" id="blogMag"></div>
+  </div>
+</div>
+
+<!-- ────────── CONTACT ────────── -->
+<div class="page contact-page" id="page-contact">
+  <div class="contact-left" data-aos="fade-right">
+    <div class="page-heading" style="margin-bottom:1.5rem">
+      <div class="sub">CONTACT</div>
+      <h2>Let's talk.</h2>
+      <p>Questions, feedback, or partnership enquiries — we're here.</p>
+    </div>
+    <div class="contact-cards">
+      <div class="cc-card"><div class="cc-icon"><i class="fa-solid fa-location-dot"></i></div><div class="cc-label">LOCATION</div><div class="cc-val">42 Health Square, Anna Nagar, Chennai 600040</div></div>
+      <div class="cc-card"><div class="cc-icon"><i class="fa-solid fa-phone"></i></div><div class="cc-label">PHONE</div><div class="cc-val">+91 44 1234 5678<br>+91 98765 43210</div></div>
+      <div class="cc-card"><div class="cc-icon"><i class="fa-solid fa-envelope"></i></div><div class="cc-label">EMAIL</div><div class="cc-val">hello@AAYI.in<br>support@AAYI.in</div></div>
+      <div class="cc-card"><div class="cc-icon"><i class="fa-regular fa-clock"></i></div><div class="cc-label">HOURS</div><div class="cc-val">Mon–Sat: 9am–7pm<br>Sun: 10am–4pm</div></div>
+    </div>
+    <div class="contact-map"><i class="fa-solid fa-map-location-dot" style="font-size:2.2rem;color:var(--v)"></i><p style="font-size:.72rem;letter-spacing:2px">ANNA NAGAR, CHENNAI</p></div>
+  </div>
+  <div class="contact-right" data-aos="fade-left">
+    <div class="contact-form">
+      <div class="cf-title">Send a Message</div>
+      <div class="fg-row">
+        <div class="fg"><label class="fl">FIRST NAME</label><input class="fi" placeholder="Arjun"/></div>
+        <div class="fg"><label class="fl">LAST NAME</label><input class="fi" placeholder="Sharma"/></div>
+      </div>
+      <div class="fg"><label class="fl">EMAIL</label><input class="fi" placeholder="arjun@email.com" type="email"/></div>
+      <div class="fg"><label class="fl">SUBJECT</label><input class="fi" placeholder="Appointment enquiry"/></div>
+      <div class="fg"><label class="fl">MESSAGE</label><textarea class="fi" placeholder="How can we help?"></textarea></div>
+      <button class="btn btn-v" style="width:100%;justify-content:center;margin-top:.5rem" onclick="toast('✓','Message sent! We\'ll reply within 24h.')"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ══════════════════════════════════════
+// DATA
+// ══════════════════════════════════════
+const SVC=[
+  {id:1,n:'General Consultation',cat:'Medical',fa:'fa-stethoscope',col:'#10B981',bg:'rgba(16,185,129,.1)',desc:'Comprehensive health check with a qualified physician.',dur:'30 min',p:600},
+  {id:2,n:'Dental Checkup',cat:'Dental',fa:'fa-tooth',col:'#F59E0B',bg:'rgba(245,158,11,.1)',desc:'Full dental exam including X-rays and cleaning.',dur:'45 min',p:800},
+  {id:3,n:'Physiotherapy',cat:'Wellness',fa:'fa-person-walking',col:'#3B82F6',bg:'rgba(59,130,246,.1)',desc:'Personalised sessions for recovery and performance.',dur:'60 min',p:1000},
+  {id:4,n:'Mental Health',cat:'Wellness',fa:'fa-brain',col:'#1EBFB4',bg:'rgba(30,191,180,.1)',desc:'Confidential therapy with a certified psychologist.',dur:'60 min',p:1200},
+  {id:5,n:'Dermatology',cat:'Medical',fa:'fa-hand-sparkles',col:'#EC4899',bg:'rgba(236,72,153,.1)',desc:'Skin health assessment by a specialist.',dur:'30 min',p:900},
+  {id:6,n:'Fitness Training',cat:'Fitness',fa:'fa-dumbbell',col:'#F59E0B',bg:'rgba(245,158,11,.1)',desc:'One-on-one personal training session.',dur:'60 min',p:700},
+  {id:7,n:'Legal Consultation',cat:'Legal',fa:'fa-scale-balanced',col:'#6366F1',bg:'rgba(99,102,241,.1)',desc:'Expert legal advice from a senior advocate.',dur:'45 min',p:1500},
+  {id:8,n:'Nutrition Counselling',cat:'Wellness',fa:'fa-apple-whole',col:'#10B981',bg:'rgba(16,185,129,.1)',desc:'Personalised diet plan from a certified nutritionist.',dur:'45 min',p:800},
+  {id:9,n:'Eye Examination',cat:'Medical',fa:'fa-eye',col:'#3B82F6',bg:'rgba(59,130,246,.1)',desc:'Complete eye test and prescription advice.',dur:'30 min',p:550},
+  {id:10,n:'Yoga Session',cat:'Fitness',fa:'fa-person-praying',col:'#A855F7',bg:'rgba(168,85,247,.1)',desc:'Guided yoga for flexibility and stress relief.',dur:'60 min',p:500},
+  {id:11,n:'Cardiology Review',cat:'Medical',fa:'fa-heart-pulse',col:'#F43F5E',bg:'rgba(244,63,94,.1)',desc:'Heart health consultation with ECG analysis.',dur:'45 min',p:1800},
+  {id:12,n:'Speech Therapy',cat:'Medical',fa:'fa-comment-medical',col:'#06B6D4',bg:'rgba(6,182,212,.1)',desc:'Therapy for speech and language disorders.',dur:'45 min',p:950},
+];
+const SPEC=[
+  {id:1,n:'Dr. Priya Nair',role:'Cardiologist',em:'👩‍⚕️',rat:4.9,rev:128,exp:'12 yrs',cat:'Medical',tags:['Heart Health','ECG','Hypertension'],avail:true},
+  {id:2,n:'Dr. Rahul Sharma',role:'Dentist',em:'👨‍⚕️',rat:4.8,rev:96,exp:'8 yrs',cat:'Dental',tags:['Cleaning','Braces','Whitening'],avail:false},
+  {id:3,n:'Ms. Kavitha Iyer',role:'Psychologist',em:'👩‍🔬',rat:4.9,rev:204,exp:'10 yrs',cat:'Wellness',tags:['Anxiety','CBT','Stress'],avail:true},
+  {id:4,n:'Mr. Arun Krishnan',role:'Physiotherapist',em:'🧑‍⚕️',rat:4.7,rev:87,exp:'6 yrs',cat:'Wellness',tags:['Sports Injury','Back Pain'],avail:true},
+  {id:5,n:'Dr. Meera Pillai',role:'Dermatologist',em:'👩‍⚕️',rat:4.8,rev:153,exp:'9 yrs',cat:'Medical',tags:['Acne','Skin Care','Laser'],avail:false},
+  {id:6,n:'Mr. Vikram Singh',role:'Personal Trainer',em:'🧑‍🏫',rat:4.6,rev:72,exp:'5 yrs',cat:'Fitness',tags:['Weight Loss','HIIT'],avail:true},
+  {id:7,n:'Ms. Ananya Das',role:'Nutritionist',em:'👩‍🍳',rat:4.7,rev:91,exp:'7 yrs',cat:'Wellness',tags:['Diet Plan','Weight Mgmt'],avail:true},
+  {id:8,n:'Adv. Ramesh Kumar',role:'Legal Advisor',em:'👨‍💼',rat:4.9,rev:62,exp:'15 yrs',cat:'Legal',tags:['Civil Law','Corporate'],avail:false},
+];
+const APPTS=[
+  {id:'APT-1001',svc:'General Consultation',spec:'Dr. Priya Nair',d:'20',m:'JAN',time:'10:00 AM',status:'confirmed',p:600},
+  {id:'APT-1002',svc:'Dental Checkup',spec:'Dr. Rahul Sharma',d:'22',m:'JAN',time:'2:30 PM',status:'pending',p:800},
+  {id:'APT-1003',svc:'Physiotherapy',spec:'Mr. Arun Krishnan',d:'15',m:'JAN',time:'11:00 AM',status:'completed',p:1000},
+  {id:'APT-1004',svc:'Mental Health',spec:'Ms. Kavitha Iyer',d:'10',m:'JAN',time:'4:00 PM',status:'cancelled',p:1200},
+  {id:'APT-1005',svc:'Yoga Session',spec:'Ms. Ananya Das',d:'25',m:'JAN',time:'7:00 AM',status:'confirmed',p:500},
+];
+const TESTS=[
+  {q:'"AAYI made booking effortless. Instant confirmation, great specialist — I\'ll never call for an appointment again."',n:'Priya K.',role:'Pro Member',av:'👩',stars:'★★★★★'},
+  {q:'"Found my physiotherapist in minutes. The calendar is so clean and the rescheduling was free. Highly recommend."',n:'Rahul V.',role:'Regular User',av:'👨',stars:'★★★★★'},
+  {q:'"The mental health booking process is completely private and smooth. Ms. Kavitha Iyer is wonderful."',n:'Ananya S.',role:'Pro Member',av:'👩',stars:'★★★★★'},
+  {q:'"Even booked a legal consultation here! Never thought that was possible online. Adv. Ramesh was excellent."',n:'Karthik R.',role:'Enterprise',av:'🧑',stars:'★★★★☆'},
+];
+const FAQS=[
+  {q:'How do I book an appointment?',a:'Choose a service, pick a specialist, select your preferred date and time, fill in your details, and confirm. Instant email confirmation follows.'},
+  {q:'Can I reschedule or cancel?',a:'Yes. Pro and Enterprise users reschedule free up to 2 hours before. Basic users get one free reschedule per month.'},
+  {q:'How are specialists verified?',a:'Every specialist goes through credential checks, background verification, and a quality interview before appearing on the platform.'},
+  {q:'Is my health data private?',a:'100%. We are fully HIPAA compliant with end-to-end encryption for all personal and health information.'},
+  {q:'Can I book for family members?',a:'Yes, simply enter their name and details in the booking form when prompted.'},
+  {q:'What payment methods are supported?',a:'All major cards, UPI (GPay, PhonePe, Paytm), net banking, and wallets are accepted.'},
+];
+const BLOGS=[
+  {cat:'WELLNESS',t:'10 Habits That Transform Your Morning Routine',ex:'Science-backed habits for energy, focus, and long-term wellbeing that only take 30 minutes.',date:'Jan 20, 2025',read:'5',img:'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&q=80&fit=crop'},
+  {cat:'DENTAL',t:'Why You Should Never Skip Your 6-Month Dental Visit',ex:'Regular checkups catch problems early, saving you from painful and costly treatments later.',date:'Jan 15, 2025',read:'4',img:'https://images.unsplash.com/photo-1588776814546-1ffbb900ca11?w=600&q=80&fit=crop'},
+  {cat:'MENTAL HEALTH',t:'Managing Work Anxiety: A Therapist\'s Practical Guide',ex:'Evidence-based strategies to reduce workplace stress and build genuine mental resilience.',date:'Jan 10, 2025',read:'6',img:'https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=600&q=80&fit=crop'},
+  {cat:'FITNESS',t:'The Truth About High-Intensity Interval Training',ex:'Is HIIT right for you? Our trainers break down the science, benefits, and mistakes to avoid.',date:'Jan 5, 2025',read:'7',img:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&q=80&fit=crop'},
+  {cat:'NUTRITION',t:'What a Nutritionist Eats in a Day',ex:'A certified nutritionist shares their daily diet and the foods they\'d never recommend.',date:'Dec 28, 2024',read:'5',img:'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=600&q=80&fit=crop'},
+];
+
+// booking state
+let selSvc=null,selSpec=null,selDate=null,selTime=null;
+let cYear=new Date().getFullYear(),cMonth=new Date().getMonth();
+let isDark=false;
+
+// ══ THREE.JS ══
+function initThree(){
+  const cv=document.getElementById('hero-canvas');
+  const hs=document.querySelector('.hh-left');
+  if(!cv||!hs||typeof THREE==='undefined')return;
+  cv.style.cssText='position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.3;width:100%!important;height:100%!important;';
+  const W=hs.offsetWidth,H=hs.offsetHeight;
+  const rr=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+  rr.setSize(W,H);rr.setPixelRatio(Math.min(devicePixelRatio,2));
+  const sc=new THREE.Scene();
+  const cm=new THREE.PerspectiveCamera(60,W/H,.1,100);cm.position.z=5;
+  // violet-amber particles
+  const N=600,pos=new Float32Array(N*3),col=new Float32Array(N*3);
+  const pal=[[.12,.75,.70],[.08,.67,.62],[.06,.48,.45],[.91,.66,.22],[.06,.48,.45]];
+  for(let i=0;i<N;i++){
+    pos[i*3]=(Math.random()-.5)*18;pos[i*3+1]=(Math.random()-.5)*18;pos[i*3+2]=(Math.random()-.5)*18;
+    const c=pal[i%pal.length];col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2];
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({size:.05,vertexColors:true,transparent:true,opacity:.9}));sc.add(pts);
+  // icosahedron wireframe
+  const ig=new THREE.IcosahedronGeometry(1.5,1);
+  const im=new THREE.MeshPhongMaterial({color:0x1EBFB4,wireframe:true,transparent:true,opacity:.12});
+  const ico=new THREE.Mesh(ig,im);sc.add(ico);
+  sc.add(new THREE.AmbientLight(0xffffff,.4));
+  const pl=new THREE.PointLight(0x1EBFB4,3,15);pl.position.set(4,4,4);sc.add(pl);
+  let mx=0,my=0;
+  document.addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=-(e.clientY/innerHeight-.5)*2;});
+  (function a(){requestAnimationFrame(a);const t=Date.now()*.001;pts.rotation.y=t*.025;ico.rotation.x=t*.15+my*.1;ico.rotation.y=t*.2+mx*.1;cm.position.x+=(mx*.3-cm.position.x)*.04;cm.position.y+=(my*.2-cm.position.y)*.04;cm.lookAt(0,0,0);rr.render(sc,cm);})();
+  window.addEventListener('resize',()=>{const nW=hs.offsetWidth,nH=hs.offsetHeight;cm.aspect=nW/nH;cm.updateProjectionMatrix();rr.setSize(nW,nH);});
+}
+
+// ══ NAVIGATE ══
+function goPage(pg){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById('page-'+pg);if(!el)return;
+  el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  // update nav
+  document.querySelectorAll('.sn-link,.mob-link').forEach(l=>{l.classList.remove('active');});
+  const sl=document.getElementById('snl-'+pg);if(sl)sl.classList.add('active');
+  // page titles
+  const titles={home:'Home',services:'Services',specialists:'Specialists',booking:'Book Appointment',confirmation:'Confirmation',dashboard:'My Dashboard',pricing:'Pricing',blog:'Blog',contact:'Contact'};
+  const t=document.getElementById('topBarTitle');if(t)t.textContent=titles[pg]||pg;
+  if(pg==='services')buildBento();
+  if(pg==='specialists')buildSpecialists();
+  if(pg==='dashboard')buildDashboard();
+  if(pg==='pricing')buildPricing();
+  if(pg==='blog')buildBlog();
+  AOS.refresh();
+}
+
+// ══ HOME INIT ══
+function initHome(){
+  // mini service cards
+  const g=document.getElementById('home-svc-mini');
+  if(g)SVC.slice(0,6).forEach(s=>{
+    const d=document.createElement('div');
+    d.style.cssText=`background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:1.2rem;cursor:pointer;transition:all .3s;`;
+    d.innerHTML=`<div style="font-size:1.4rem;margin-bottom:.6rem;color:${s.col}"><i class="fa-solid ${s.fa}"></i></div><div style="font-size:.88rem;font-weight:700;margin-bottom:.3rem">${s.n}</div><div style="font-size:.75rem;color:var(--tx2);margin-bottom:.5rem;display:flex;align-items:center;gap:.3rem"><i class="fa-regular fa-clock" style="font-size:.65rem;color:var(--v)"></i>${s.dur}</div><div style="font-size:.9rem;font-weight:700;color:var(--v)">₹${s.p}</div>`;
+    d.onmouseenter=()=>{d.style.borderColor='rgba(124,58,237,.3)';d.style.transform='translateY(-3px)';}
+    d.onmouseleave=()=>{d.style.borderColor='var(--brd)';d.style.transform='translateY(0)';}
+    d.onclick=()=>goPage('booking');
+    g.appendChild(d);
+  });
+  // steps
+  const sg=document.getElementById('home-steps');
+  if(sg)[
+    {n:'01',t:'Choose Service',d:'Browse our full catalogue of professional services.',fa:'fa-grid-2'},
+    {n:'02',t:'Pick Specialist',d:'View verified profiles, ratings, and availability.',fa:'fa-user-doctor'},
+    {n:'03',t:'Select Date',d:'Choose any open slot — mornings, evenings, weekends.',fa:'fa-calendar-days'},
+    {n:'04',t:'Confirm',d:'Instant confirmation. We send a reminder too.',fa:'fa-calendar-check'},
+  ].forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.setAttribute('data-aos','fade-right');d.setAttribute('data-aos-delay',String(i*80));
+    d.style.cssText='display:flex;gap:1rem;align-items:flex-start;';
+    d.innerHTML=`<div style="width:40px;height:40px;border-radius:10px;background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--v)"><i class="fa-solid ${s.fa}"></i></div><div><div style="font-size:.88rem;font-weight:700;margin-bottom:.2rem">${s.t}</div><div style="font-size:.78rem;color:var(--tx2)">${s.d}</div></div>`;
+    sg.appendChild(d);
+  });
+  // availability
+  const al=document.getElementById('avail-list');
+  if(al)SPEC.slice(0,4).forEach(sp=>{
+    const d=document.createElement('div');
+    d.style.cssText='display:flex;align-items:center;gap:.8rem;padding:.7rem;border-radius:10px;background:var(--bg);cursor:pointer;transition:all .3s;';
+    d.innerHTML=`<div style="width:36px;height:36px;border-radius:9px;background:rgba(124,58,237,.1);display:flex;align-items:center;justify-content:center;color:var(--v);flex-shrink:0"><i class="fa-solid fa-user-doctor"></i></div><div style="flex:1"><div style="font-size:.82rem;font-weight:700">${sp.n}</div><div style="font-size:.72rem;color:var(--tx2)">${sp.role}</div></div><div style="width:8px;height:8px;border-radius:50%;background:${sp.avail?'#10B981':'#F59E0B'};flex-shrink:0"></div>`;
+    d.onmouseenter=()=>{d.style.background='var(--bg2)';}
+    d.onmouseleave=()=>{d.style.background='var(--bg)';}
+    al.appendChild(d);
+  });
+  // testimonials
+  const tg=document.getElementById('home-tests');
+  if(tg)TESTS.forEach((t,i)=>{
+    const d=document.createElement('div');
+    d.setAttribute('data-aos','fade-up');d.setAttribute('data-aos-delay',String(i*80));
+    d.style.cssText='background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);padding:1.5rem;';
+    const starHtml=t.stars.split('').map(s=>s==='★'?'<i class="fa-solid fa-star" style="color:#F59E0B"></i>':'<i class="fa-regular fa-star" style="color:#F59E0B"></i>').join('');
+    d.innerHTML=`<div style="font-size:.85rem;margin-bottom:1rem;display:flex;gap:.18rem">${starHtml}</div><div style="font-size:.88rem;color:var(--tx2);line-height:1.7;font-style:italic;margin-bottom:1.2rem">${t.q}</div><div style="display:flex;align-items:center;gap:.7rem"><div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--v3),var(--v));display:flex;align-items:center;justify-content:center;color:#fff;font-size:.8rem;font-weight:700;flex-shrink:0">${t.n.split(' ').map(w=>w[0]).join('')}</div><div><div style="font-size:.83rem;font-weight:700">${t.n}</div><div style="font-size:.7rem;color:var(--v)">${t.role}</div></div></div>`;
+    tg.appendChild(d);
+  });
+  // ticker
+  const ti=document.getElementById('tickerInner');
+  if(ti){
+    const items=[
+      {fa:'fa-stethoscope',t:'General Consultation'},{fa:'fa-tooth',t:'Dental Checkup'},
+      {fa:'fa-brain',t:'Mental Health'},{fa:'fa-dumbbell',t:'Fitness Training'},
+      {fa:'fa-scale-balanced',t:'Legal Advice'},{fa:'fa-apple-whole',t:'Nutrition'},
+      {fa:'fa-eye',t:'Eye Examination'},{fa:'fa-heart-pulse',t:'Cardiology Review'},
+    ];
+    const html=items.map(i=>`<span class="ticker-item"><i class="fa-solid ${i.fa}"></i>${i.t}</span>`).join('');
+    ti.innerHTML=html+html;
+  }
+}
+
+// ══ BENTO SERVICES ══
+function buildBento(){
+  const g=document.getElementById('bento-grid');if(!g||g.children.length)return;
+  const spans=['bc-wide','bc-tall','bc-small','bc-small','bc-med','bc-small','bc-small','bc-wide','bc-small','bc-small','bc-med','bc-small'];
+  SVC.forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className=`bento-cell ${spans[i]||'bc-small'}`;
+    d.setAttribute('data-aos','fade-up');d.setAttribute('data-aos-delay',String((i%4)*80));
+    d.innerHTML=`
+      <div class="bc-bg-accent" style="background:${s.col}"></div>
+      <div class="bc-icon"><i class="fa-solid ${s.fa}" style="color:${s.col}"></i></div>
+      <div class="bc-title">${s.n}</div>
+      <div class="bc-desc">${s.desc}</div>
+      <div class="bc-meta">
+        <span class="bc-pill" style="background:${s.bg};color:${s.col}"><i class="fa-regular fa-clock"></i> ${s.dur}</span>
+      </div>
+      <div class="bc-price">₹${s.p}<span style="font-size:.75rem;font-weight:400;color:var(--tx2)">/session</span></div>
+      <button class="bc-book-btn" onclick="goPage('booking')"><i class="fa-solid fa-calendar-plus"></i> Book Now</button>`;
+    g.appendChild(d);
+  });
+}
+
+// ══ SPECIALISTS ══
+function buildSpecialists(){
+  const fl=document.getElementById('spec-filters');
+  if(fl&&!fl.children.length){
+    const cats=['All',...new Set(SPEC.map(s=>s.cat))];
+    const icons={All:'fa-users',Medical:'fa-stethoscope',Dental:'fa-tooth',Wellness:'fa-spa',Fitness:'fa-dumbbell',Legal:'fa-scale-balanced'};
+    cats.forEach(c=>{
+      const b=document.createElement('button');
+      b.className='spec-filter-btn'+(c==='All'?' active':'');
+      b.innerHTML=`<div class="spec-filter-icon" style="background:rgba(124,58,237,.1)"><i class="fa-solid ${icons[c]||'fa-circle'}"></i></div><span>${c}</span>`;
+      b.onclick=()=>{
+        document.querySelectorAll('.spec-filter-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+        renderSpecCards(c==='All'?SPEC:SPEC.filter(s=>s.cat===c));
+      };
+      fl.appendChild(b);
+    });
+  }
+  renderSpecCards(SPEC);
+}
+
+function renderSpecCards(list){
+  const g=document.getElementById('spec-cards-list');if(!g)return;
+  g.innerHTML='';
+  list.forEach(sp=>{
+    const d=document.createElement('div');d.className='spec-card-h';
+    d.setAttribute('data-aos','fade-up');
+    d.innerHTML=`
+      <div class="sch-avatar" style="background:rgba(124,58,237,.1)">
+        <span style="font-size:2.5rem">${sp.em}</span>
+        <div class="sch-avail ${sp.avail?'green':'amber'}"></div>
+      </div>
+      <div>
+        <div class="sch-name">${sp.n}</div>
+        <div class="sch-role">${sp.role} · ${sp.exp}</div>
+        <div class="sch-stats">
+          <span class="sch-stat"><i class="fa-solid fa-star" style="color:#F59E0B;font-size:.65rem"></i> ${sp.rat}</span>
+          <span class="sch-stat"><i class="fa-regular fa-comment" style="font-size:.65rem"></i> ${sp.rev} reviews</span>
+          <span class="sch-stat" style="color:${sp.avail?'#10B981':'#F59E0B'}"><i class="fa-solid ${sp.avail?'fa-circle-check':'fa-clock'}" style="font-size:.65rem"></i> ${sp.avail?'Available Today':'Next Available'}</span>
+        </div>
+        <div class="sch-tags">${sp.tags.map(t=>`<span class="sch-tag">${t}</span>`).join('')}</div>
+      </div>
+      <div class="sch-actions">
+        <button class="btn btn-v btn-sm" onclick="goPage('booking')"><i class="fa-solid fa-calendar-plus"></i> Book</button>
+        <button class="btn btn-ghost btn-sm"><i class="fa-solid fa-user"></i> Profile</button>
+      </div>`;
+    g.appendChild(d);
+  });
+  AOS.refresh();
+}
+
+// ══ BOOKING ══
+function initBooking(){
+  // service pills
+  const sg=document.getElementById('bk-services');
+  if(sg&&!sg.children.length)SVC.forEach(s=>{
+    const d=document.createElement('div');d.className='book-svc-pill';
+    d.innerHTML=`<div class="bsp-icon"><i class="fa-solid ${s.fa}" style="color:${s.col}"></i></div><div class="bsp-name">${s.n}</div><div class="bsp-price">₹${s.p}</div><div class="bsp-dur"><i class="fa-regular fa-clock"></i> ${s.dur}</div>`;
+    d.onclick=()=>{document.querySelectorAll('.book-svc-pill').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');selSvc=s;updSummary();toast('✓','Service selected');};
+    sg.appendChild(d);
+  });
+  // specialist mini cards
+  const spg=document.getElementById('bk-specs');
+  if(spg&&!spg.children.length)SPEC.forEach(sp=>{
+    const d=document.createElement('div');d.className='book-spec-card';
+    d.innerHTML=`<div class="bspc-emoji">${sp.em}</div><div class="bspc-name">${sp.n}</div><div class="bspc-role">${sp.role}</div>`;
+    d.onclick=()=>{document.querySelectorAll('.book-spec-card').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');selSpec=sp;updSummary();toast('✓',`${sp.n} selected`);};
+    spg.appendChild(d);
+  });
+  buildCalendar();buildTimeChips();
+}
+
+let fcYear=new Date().getFullYear(),fcMonth=new Date().getMonth();
+function buildCalendar(){
+  const mo=document.getElementById('fcMonth');
+  const dg=document.getElementById('fcDays');
+  if(!mo||!dg)return;
+  const mn=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  mo.textContent=`${mn[fcMonth]} ${fcYear}`;
+  dg.innerHTML='';
+  const first=new Date(fcYear,fcMonth,1).getDay();
+  const total=new Date(fcYear,fcMonth+1,0).getDate();
+  const today=new Date();
+  for(let i=0;i<first;i++){const e=document.createElement('div');e.className='fc-day empty';dg.appendChild(e);}
+  for(let d=1;d<=total;d++){
+    const e=document.createElement('div');e.className='fc-day';e.textContent=d;
+    const dt=new Date(fcYear,fcMonth,d);
+    if(dt<new Date(today.getFullYear(),today.getMonth(),today.getDate())){e.classList.add('past');}
+    else{
+      if(d===today.getDate()&&fcMonth===today.getMonth()&&fcYear===today.getFullYear())e.classList.add('today');
+      e.onclick=()=>{
+        document.querySelectorAll('.fc-day').forEach(x=>x.classList.remove('selected'));
+        e.classList.add('selected');
+        const ms=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        selDate=`${d} ${ms[fcMonth]} ${fcYear}`;updSummary();toast('✓',`Date: ${selDate}`);
+      };
+    }
+    dg.appendChild(e);
+  }
+}
+function changeMonth(dir){fcMonth+=dir;if(fcMonth>11){fcMonth=0;fcYear++;}if(fcMonth<0){fcMonth=11;fcYear--;}buildCalendar();}
+function buildTimeChips(){
+  const g=document.getElementById('timeChips');if(!g||g.children.length)return;
+  const slots=['9:00','9:30','10:00','10:30','11:00','11:30','12:00','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00'];
+  const busy=[2,5,9,13];
+  slots.forEach((t,i)=>{
+    const e=document.createElement('div');e.className='tc'+(busy.includes(i)?' busy':'');
+    e.innerHTML=`<i class="fa-regular fa-clock" style="font-size:.6rem"></i> ${t}`;
+    if(!busy.includes(i))e.onclick=()=>{document.querySelectorAll('.tc').forEach(x=>x.classList.remove('sel'));e.classList.add('sel');selTime=t;updSummary();toast('✓',`Time: ${t}`);};
+    g.appendChild(e);
+  });
+}
+function updSummary(){
+  if(selSvc){document.getElementById('asService').textContent=selSvc.n;document.getElementById('asDur').textContent=selSvc.dur;document.getElementById('baPrice').textContent='₹'+selSvc.p;}
+  if(selSpec){document.getElementById('asSpec').textContent=selSpec.n;}
+  if(selDate)document.getElementById('asDate').textContent=selDate;
+  if(selTime)document.getElementById('asTime').textContent=selTime;
+}
+function doBooking(){
+  if(!selSvc){toast('⚠','Please select a service first.');return;}
+  if(!document.getElementById('bk-fn').value.trim()){toast('⚠','Please enter your name.');return;}
+  if(!selDate){toast('⚠','Please pick a date.');return;}
+  if(!selTime){toast('⚠','Please select a time slot.');return;}
+  const id='APT-'+Math.floor(Math.random()*90000+10000);
+  document.getElementById('confId').innerHTML=`<i class="fa-solid fa-hashtag"></i> ${id}`;
+  document.getElementById('confCard').innerHTML=`
+    <div class="conf-row"><span class="conf-key"><i class="fa-solid fa-briefcase-medical" style="color:var(--v);font-size:.7rem"></i> Service</span><span class="conf-val">${selSvc?.n||'—'}</span></div>
+    <div class="conf-row"><span class="conf-key"><i class="fa-solid fa-user-doctor" style="color:var(--v);font-size:.7rem"></i> Specialist</span><span class="conf-val">${selSpec?.n||'Any Available'}</span></div>
+    <div class="conf-row"><span class="conf-key"><i class="fa-regular fa-calendar" style="color:var(--v);font-size:.7rem"></i> Date &amp; Time</span><span class="conf-val">${selDate||'—'} &middot; ${selTime||'—'}</span></div>
+    <div class="conf-row"><span class="conf-key"><i class="fa-solid fa-hourglass-half" style="color:var(--v);font-size:.7rem"></i> Duration</span><span class="conf-val">${selSvc?.dur||'—'}</span></div>
+    <div class="conf-row"><span class="conf-key"><i class="fa-solid fa-rupee-sign" style="color:var(--v);font-size:.7rem"></i> Amount Paid</span><span class="conf-val" style="color:var(--v);font-size:1.1rem;font-weight:800">₹${selSvc?.p||0}</span></div>`;
+  goPage('confirmation');toast('✓','Appointment confirmed!');
+}
+
+// ══ DASHBOARD ══
+function buildDashboard(){
+  renderDashRows(APPTS);
+  const rl=document.getElementById('rebookList');
+  if(rl&&!rl.children.length)APPTS.filter(a=>a.status==='completed').slice(0,3).forEach(a=>{
+    const d=document.createElement('div');d.className='rebook-item';
+    d.innerHTML=`<div class="ri-icon" style="background:rgba(124,58,237,.1)"><i class="fa-solid fa-calendar-plus" style="color:var(--v)"></i></div><div><div class="ri-name">${a.svc}</div><div class="ri-detail">${a.spec}</div></div><button class="btn btn-v btn-sm" onclick="goPage('booking')"><i class="fa-solid fa-rotate-right"></i></button>`;
+    rl.appendChild(d);
+  });
+}
+function renderDashRows(list){
+  const g=document.getElementById('dashList');if(!g)return;g.innerHTML='';
+  const statusC={confirmed:'s-confirmed',pending:'s-pending',completed:'s-completed',cancelled:'s-cancelled'};
+  const colMap={confirmed:'#1EBFB4',pending:'#E8A838',completed:'#10B981',cancelled:'#F43F5E'};
+  list.forEach(a=>{
+    const d=document.createElement('div');d.className='at-row';
+    d.innerHTML=`
+      <div class="at-num" style="background:${colMap[a.status]}20;color:${colMap[a.status]}">
+        <span class="d">${a.d}</span><span class="m">${a.m}</span>
+      </div>
+      <div><div class="at-service">${a.svc}</div><div class="at-spec" style="display:flex;align-items:center;gap:.3rem"><i class="fa-solid fa-user-doctor" style="color:var(--v);font-size:.65rem"></i>${a.spec}</div><div class="at-time" style="display:flex;align-items:center;gap:.3rem"><i class="fa-regular fa-clock" style="font-size:.6rem"></i>${a.time} · ₹${a.p}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.4rem">
+        <div class="status-pill ${statusC[a.status]}">${a.status.toUpperCase()}</div>
+        ${a.status==='confirmed'||a.status==='pending'?`<button class="btn btn-ghost btn-sm" style="font-size:.68rem"><i class="fa-solid fa-calendar-pen"></i> Reschedule</button>`:''}
+      </div>`;
+    g.appendChild(d);
+  });
+}
+function filterDash(status,btn){
+  document.querySelectorAll('.active-tab').forEach(b=>b.classList.remove('active-tab','btn-v'));
+  btn.classList.add('active-tab');
+  renderDashRows(status==='all'?APPTS:APPTS.filter(a=>a.status===status));
+}
+
+// ══ PRICING ══
+function buildPricing(){
+  const g=document.getElementById('priceCards');if(!g||g.children.length)return;
+  [
+    {plan:'BASIC',price:'Free',period:'forever',desc:'For occasional appointments and exploring the platform.',feats:['Up to 3 bookings/month','Email confirmations','Basic search','Service catalogue'],off:['Priority booking','SMS reminders','Free rescheduling']},
+    {plan:'PRO',price:'₹499',period:'/month',desc:'For regular users who want the best experience.',feats:['Unlimited bookings','Priority access','SMS & email reminders','Free rescheduling','Cancellation protection'],off:['Dedicated account manager'],featured:true},
+    {plan:'ENTERPRISE',price:'₹1,999',period:'/month',desc:'For clinics and businesses managing multiple staff.',feats:['Everything in Pro','Multi-staff management','Custom branding','Analytics','API access','Dedicated account manager'],off:[]},
+  ].forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='pc'+(p.featured?' featured':'');
+    d.setAttribute('data-aos','fade-up');d.setAttribute('data-aos-delay',String(i*100));
+    d.innerHTML=`
+      ${p.featured?'<div class="pc-badge"><i class="fa-solid fa-crown" style="font-size:.58rem"></i> MOST POPULAR</div>':''}
+      <div class="pc-plan">${p.plan}</div>
+      <div class="pc-price">${p.price==='Free'?'Free':`<sup>₹</sup>${p.price.replace('₹','')}`}</div>
+      <div class="pc-period">${p.period}</div>
+      <div class="pc-desc">${p.desc}</div>
+      <ul class="pc-feats">
+        ${p.feats.map(f=>`<li><i class="fa-solid fa-circle-check" style="color:#10B981"></i>${f}</li>`).join('')}
+        ${p.off.map(f=>`<li class="off"><i class="fa-solid fa-circle-xmark" style="color:var(--tx3)"></i>${f}</li>`).join('')}
+      </ul>
+      <button class="btn ${p.featured?'btn-v':'btn-ghost'}" style="width:100%;justify-content:center" onclick="goPage('booking')"><i class="fa-solid fa-calendar-plus"></i> ${p.plan==='BASIC'?'Get Started Free':'Start '+(p.plan==='PRO'?'Pro':'Enterprise')}</button>`;
+    g.appendChild(d);
+  });
+  // FAQ
+  const fg=document.getElementById('faqGrid');if(!fg||fg.children.length)return;
+  FAQS.forEach((f,i)=>{
+    const d=document.createElement('div');d.className='faq-card';
+    d.setAttribute('data-aos','fade-up');d.setAttribute('data-aos-delay',String((i%2)*80));
+    d.innerHTML=`<div class="fq"><i class="fa-solid fa-circle-question" style="color:var(--v);margin-right:.4rem"></i>${f.q}</div><div class="fa">${f.a}</div>`;
+    fg.appendChild(d);
+  });
+}
+
+// ══ BLOG ══
+function buildBlog(){
+  const g=document.getElementById('blogMag');if(!g||g.children.length)return;
+  // featured first post
+  const feat=BLOGS[0];
+  const fd=document.createElement('div');fd.className='blog-feat';fd.setAttribute('data-aos','fade-up');
+  fd.innerHTML=`
+    <div class="bf-img"><img src="${feat.img}" alt="${feat.t}" loading="lazy" onerror="this.style.display='none'"/></div>
+    <div class="bf-body">
+      <span class="bf-cat"><i class="fa-solid fa-tag"></i> ${feat.cat}</span>
+      <div class="bf-title">${feat.t}</div>
+      <div class="bf-excerpt">${feat.ex}</div>
+      <div class="bf-meta"><i class="fa-regular fa-calendar"></i> ${feat.date} &middot; <i class="fa-regular fa-clock"></i> ${feat.read} min read</div>
+    </div>`;
+  g.appendChild(fd);
+  // rest
+  BLOGS.slice(1).forEach((b,i)=>{
+    const d=document.createElement('div');d.className='blog-card-s';d.setAttribute('data-aos','fade-up');d.setAttribute('data-aos-delay',String((i%2)*80));
+    d.innerHTML=`
+      <div class="bcs-img"><img src="${b.img}" alt="${b.t}" loading="lazy" onerror="this.style.display='none'"/><span class="bcs-cat">${b.cat}</span></div>
+      <div class="bcs-body"><div class="bcs-title">${b.t}</div><div style="font-size:.8rem;color:var(--tx2);line-height:1.6;margin-top:.3rem">${b.ex}</div><div class="bcs-meta" style="margin-top:.7rem">${b.date} · ${b.read} min</div></div>`;
+    g.appendChild(d);
+  });
+}
+
+// ══ GSAP COUNTERS ══
+function initGSAP(){
+  if(typeof gsap==='undefined'||typeof ScrollTrigger==='undefined')return;
+  gsap.registerPlugin(ScrollTrigger);
+  [{id:'hn1',v:50000,s:'+'},{id:'hn2',v:200,s:'+'},{id:'hn3',v:48000,s:'+'}].forEach(({id,v,s})=>{
+    const el=document.getElementById(id);if(!el)return;
+    ScrollTrigger.create({trigger:el,once:true,onEnter:()=>{let o={n:0};gsap.to(o,{n:v,duration:2.5,ease:'power2.out',onUpdate:()=>{el.textContent=Math.floor(o.n).toLocaleString('en-IN')+s;}});} });
+  });
+}
+
+// ══ PARALLAX ══
+function initParallax(){
+  window.addEventListener('scroll',()=>{
+    document.querySelectorAll('.pb-bg').forEach(bg=>{
+      const r=bg.parentElement.getBoundingClientRect();
+      bg.style.transform=`translateY(${(r.top/innerHeight)*25}%)`;
+    });
+  });
+}
+
+// ══ THEME ══
+function toggleTheme(){
+  isDark=!isDark;
+  document.body.setAttribute('data-theme',isDark?'dark':'light');
+  const cls=isDark?'fa-sun':'fa-moon';
+  const lbl=isDark?'Light Mode':'Dark Mode';
+  const tbTxt=isDark?'Light':'Dark';
+  const tb=document.getElementById('themeBtn');
+  if(tb)tb.innerHTML=`<i class="fa-solid ${cls}"></i> ${tbTxt}`;
+  const ti=document.getElementById('themeIcon');
+  if(ti){ti.className='';ti.className=`fa-solid ${cls}`;}
+  const tl=document.getElementById('themeLabel');if(tl)tl.textContent=lbl;
+  const mti=document.getElementById('mobThemeIcon');
+  if(mti){mti.className='';mti.className=`fa-solid ${cls}`;}
+  const mtb=document.getElementById('mobThemeBtn');
+  if(mtb)mtb.innerHTML=`<i class="fa-solid ${cls}"></i>`;
+}
+
+// ══ TOAST ══
+function toast(icon,msg){
+  const ti=document.getElementById('ti');
+  if(ti)ti.innerHTML=icon==='✓'?'<i class="fa-solid fa-check"></i>':icon==='⚠'?'<i class="fa-solid fa-triangle-exclamation"></i>':icon;
+  document.getElementById('tm').textContent=msg;
+  const t=document.getElementById('toast');
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// ══ CURSOR ══
+function initCursor(){
+  const cur=document.getElementById('cursor');
+  const ring=document.getElementById('cursorRing');
+  if(!cur||!ring||window.innerWidth<768)return;
+  document.body.style.cursor='none';
+  let cx=0,cy=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{cx=e.clientX;cy=e.clientY;cur.style.transform=`translate(${cx-5}px,${cy-5}px)`;});
+  function animRing(){rx+=(cx-rx-16)*.12;ry+=(cy-ry-16)*.12;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(animRing);}
+  animRing();
+  document.querySelectorAll('a,button,.sn-link,.bento-cell,.book-svc-pill,.book-spec-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{ring.style.transform+=` scale(1.6)`;ring.style.opacity='.5';});
+    el.addEventListener('mouseleave',()=>{ring.style.opacity='1';});
+  });
+}
+
+// ══ MOBILE NAV ══
+function openMobNav(){document.getElementById('mobNav').classList.add('open');}
+function closeMobNav(){document.getElementById('mobNav').classList.remove('open');}
+
+// ══ BOOT ══
+document.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('out');
+    initThree();
+    initHome();
+    initBooking();
+    initGSAP();
+    initParallax();
+    initCursor();
+    AOS.init({duration:800,easing:'ease-out-quart',once:true,offset:40});
+  },2400);
+});
+</script>
+</body>
+</html>
